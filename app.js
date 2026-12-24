@@ -2,8 +2,10 @@
   const state = {
     data: null,
     track: "all",
+    audience: "all",
     topic: "all",
     query: "",
+    activeScenario: "mcp",
     quizAnswers: new Map(),
   };
 
@@ -71,7 +73,7 @@
     );
   }
 
-  /* ---------- Render Meta & Extensions ---------- */
+  /* ---------- Render Meta, Orientation & Extensions ---------- */
   function renderMeta(meta) {
     document.getElementById("header-checked").textContent = `Verified ${meta.lastCheckedLabel}`;
     document.getElementById("hero-subtitle").textContent = meta.subtitle;
@@ -98,36 +100,80 @@
       .join("");
   }
 
-  /* ---------- Render Primer & Comparison ---------- */
-  function renderPrimer(primer) {
-    if (!primer) return;
-    document.getElementById("primer-summary").innerHTML = formatInlineCode(primer.summary);
-
-    document.getElementById("primer-pillars").innerHTML = primer.pillars
+  function renderOrientation(orientation) {
+    if (!orientation) return;
+    document.getElementById("orientation-tldr").innerHTML = formatInlineCode(orientation.tldr);
+    document.getElementById("orientation-links").innerHTML = orientation.officialLinks
       .map(
-        (p) => `
-        <article class="pillar-card">
-          <h3>${escapeHtml(p.title)}</h3>
-          <p>${formatInlineCode(p.body)}</p>
-        </article>`
+        (l) =>
+          `<a class="orientation-link" href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
       )
       .join("");
+    document.getElementById("orientation-note").textContent = orientation.companionNote;
+  }
 
-    document.getElementById("journey-steps").innerHTML = primer.journey
-      .map(
-        (j) => `
-        <li class="journey-step">
-          <span class="journey-tag">${escapeHtml(j.step)} · ${escapeHtml(j.phase)}</span>
-          <strong class="journey-title">${escapeHtml(j.title)}</strong>
-          <p class="journey-detail">${formatInlineCode(j.detail)}</p>
-        </li>`
-      )
+  /* ---------- Interactive Stack Decision Helper & Comparison ---------- */
+  function renderDecisionHelper(scenarios) {
+    if (!scenarios?.length) return;
+    const tabsEl = document.getElementById("decision-tabs");
+    const panelEl = document.getElementById("decision-panel");
+    const current = scenarios.find((s) => s.id === state.activeScenario) || scenarios[0];
+    state.activeScenario = current.id;
+
+    tabsEl.innerHTML = scenarios
+      .map((s) => {
+        const selected = s.id === current.id;
+        return `<button type="button" role="tab" class="decision-tab" id="tab-${escapeHtml(s.id)}" aria-selected="${selected}" aria-controls="decision-panel" tabindex="${selected ? "0" : "-1"}" data-scenario="${escapeHtml(s.id)}">${escapeHtml(s.tab)}</button>`;
+      })
       .join("");
+
+    panelEl.setAttribute("aria-labelledby", `tab-${current.id}`);
+    panelEl.innerHTML = `
+      <h3 class="decision-headline">${escapeHtml(current.headline)}</h3>
+      <div class="decision-grid">
+        <div class="decision-block">
+          <span class="decision-kicker">What Poppy adds</span>
+          <p>${formatInlineCode(current.adds)}</p>
+        </div>
+        <div class="decision-block">
+          <span class="decision-kicker">What stays unchanged</span>
+          <p>${formatInlineCode(current.unchanged)}</p>
+        </div>
+        <div class="decision-block">
+          <span class="decision-kicker">First concrete step</span>
+          <p>${formatInlineCode(current.firstStep)}</p>
+        </div>
+        <div class="decision-block decision-block-warn">
+          <span class="decision-kicker">Watch out for</span>
+          <p>${formatInlineCode(current.watchOut)}</p>
+        </div>
+      </div>`;
+
+    const tabButtons = Array.from(tabsEl.querySelectorAll('[role="tab"]'));
+    tabButtons.forEach((btn, idx) => {
+      btn.addEventListener("click", () => {
+        state.activeScenario = btn.dataset.scenario;
+        renderDecisionHelper(scenarios);
+      });
+      btn.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowRight" && e.key !== "ArrowLeft" && e.key !== "Home" && e.key !== "End") return;
+        e.preventDefault();
+        let next = idx;
+        if (e.key === "ArrowRight") next = (idx + 1) % tabButtons.length;
+        else if (e.key === "ArrowLeft") next = (idx - 1 + tabButtons.length) % tabButtons.length;
+        else if (e.key === "Home") next = 0;
+        else if (e.key === "End") next = tabButtons.length - 1;
+        state.activeScenario = tabButtons[next].dataset.scenario;
+        renderDecisionHelper(scenarios);
+        tabsEl.querySelector(`#tab-${state.activeScenario}`)?.focus();
+      });
+    });
   }
 
   function renderComparison(comparison) {
     if (!comparison) return;
     document.getElementById("compare-takeaway").innerHTML = formatInlineCode(comparison.takeaway);
+    renderDecisionHelper(comparison.scenarios);
 
     document.getElementById("compare-tbody").innerHTML = comparison.rows
       .map((r, idx) => {
@@ -141,6 +187,56 @@
             <td data-label="Relation to Poppy">${formatInlineCode(r.relationship)}</td>
           </tr>`;
       })
+      .join("");
+  }
+
+  /* ---------- Draft 1.1 Breaking Radar & Clocks ---------- */
+  function renderWatchlist(watchlist) {
+    if (!watchlist?.length) return;
+    const container = document.getElementById("watchlist-grid");
+    container.innerHTML = watchlist
+      .map(
+        (w) => `
+        <article class="watch-card watch-${escapeHtml(w.severity)}">
+          <div class="watch-top">
+            <span class="watch-badge watch-badge-${escapeHtml(w.severity)}">${escapeHtml(w.severityLabel)}</span>
+            <span class="audience-pill">${escapeHtml(w.audience)}</span>
+          </div>
+          <h3 class="watch-title">${escapeHtml(w.title)}</h3>
+          <p class="watch-summary">${formatInlineCode(w.summary)}</p>
+          <p class="watch-action"><strong>Action:</strong> ${formatInlineCode(w.action)}</p>
+          <div class="watch-foot">
+            <code>@${escapeHtml(w.commit)}</code>
+            <a class="watch-jump" href="#${escapeHtml(w.entryId)}">Inspect commit entry ↓</a>
+          </div>
+        </article>`
+      )
+      .join("");
+  }
+
+  /* ---------- Reality Check: Signals & Spec Gaps ---------- */
+  function renderRealityCheck(rc) {
+    if (!rc) return;
+    document.getElementById("signals-list").innerHTML = rc.signals
+      .map(
+        (s) => `
+        <article class="reality-card reality-signal">
+          <span class="reality-kicker">${escapeHtml(s.label)}</span>
+          <h4>${escapeHtml(s.title)}</h4>
+          <p>${formatInlineCode(s.detail)}</p>
+        </article>`
+      )
+      .join("");
+
+    document.getElementById("gaps-list").innerHTML = rc.gaps
+      .map(
+        (g) => `
+        <article class="reality-card reality-gap">
+          <span class="reality-kicker">${escapeHtml(g.label)}</span>
+          <h4>${escapeHtml(g.title)}</h4>
+          <p>${formatInlineCode(g.detail)}</p>
+        </article>`
+      )
       .join("");
   }
 
@@ -170,6 +266,12 @@
   /* ---------- Render Timeline ---------- */
   function matchesFilters(entry) {
     if (state.track !== "all" && entry.track !== state.track) return false;
+    if (state.audience !== "all") {
+      if (state.audience === "companies" && entry.audience !== "companies" && entry.audience !== "both") return false;
+      if (state.audience === "agents" && entry.audience !== "agents" && entry.audience !== "both") return false;
+      if (state.audience === "both" && entry.audience !== "both") return false;
+      if (state.audience === "watch" && entry.audience !== "watch") return false;
+    }
     if (state.topic !== "all" && !(entry.tags || []).includes(state.topic)) return false;
     if (state.query) {
       const q = state.query.toLowerCase();
@@ -179,6 +281,9 @@
         entry.summary,
         entry.implication,
         entry.commit,
+        entry.audienceLabel,
+        entry.impactLabel,
+        entry.effort,
         ...(entry.points || []),
         ...(entry.tags || []),
         ...(entry.table ? entry.table.rows.flat() : []),
@@ -250,6 +355,15 @@
           )
           .join("");
         const shaTag = entry.commit ? `<span class="entry-sha">@${escapeHtml(entry.commit)}</span>` : "";
+        const impactTag = entry.impactLabel
+          ? `<span class="impact-badge impact-${escapeHtml(entry.impact)}">${escapeHtml(entry.impactLabel)}</span>`
+          : "";
+        const audienceTag = entry.audienceLabel
+          ? `<span class="audience-pill">${escapeHtml(entry.audienceLabel)}</span>`
+          : "";
+        const effortTag = entry.effort
+          ? `<span class="effort-note">${escapeHtml(entry.effort)}</span>`
+          : "";
 
         return `
           <details class="entry" id="${escapeHtml(entry.id)}" ${shouldOpen ? "open" : ""}>
@@ -258,6 +372,8 @@
                 <div class="entry-meta">
                   <span class="entry-date">${escapeHtml(entry.dateLabel)}</span>
                   <span class="track-badge track-${escapeHtml(entry.track)}">${escapeHtml(entry.trackLabel)}</span>
+                  ${impactTag}
+                  ${audienceTag}
                   ${shaTag}
                 </div>
                 <span class="entry-title">${escapeHtml(entry.title)}</span>
@@ -265,11 +381,15 @@
               </div>
             </summary>
             <div class="entry-detail">
+              <div class="implication-box">
+                <div class="implication-head">
+                  <strong>So what? (Product &amp; Eng take)</strong>
+                  ${effortTag}
+                </div>
+                <p>${formatInlineCode(entry.implication)}</p>
+              </div>
               ${pointsHtml}
               ${tableHtml}
-              <div class="implication-box">
-                <strong>Practical implication:</strong> ${formatInlineCode(entry.implication)}
-              </div>
               <div class="entry-links">
                 ${linksHtml}
                 <a class="anchor-link" href="#${escapeHtml(entry.id)}" aria-label="Direct link to ${escapeHtml(entry.title)}">#${escapeHtml(entry.id)}</a>
@@ -303,6 +423,15 @@
     btn.setAttribute("aria-expanded", String(allOpen));
   }
 
+  function openEntryByHash() {
+    const id = location.hash.slice(1);
+    const target = id ? document.getElementById(id) : null;
+    if (target && target.tagName === "DETAILS") {
+      target.open = true;
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
   function initAccordionControls() {
     document.addEventListener(
       "command",
@@ -327,14 +456,7 @@
       { capture: true }
     );
 
-    window.addEventListener("hashchange", () => {
-      const id = location.hash.slice(1);
-      const target = id ? document.getElementById(id) : null;
-      if (target && target.tagName === "DETAILS") {
-        target.open = true;
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-    });
+    window.addEventListener("hashchange", openEntryByHash);
   }
 
   /* ---------- Filters ---------- */
@@ -349,6 +471,11 @@
       });
     });
 
+    document.getElementById("audience-select").addEventListener("change", (e) => {
+      state.audience = e.target.value;
+      renderTimeline();
+    });
+
     document.getElementById("topic-select").addEventListener("change", (e) => {
       state.topic = e.target.value;
       renderTimeline();
@@ -361,8 +488,10 @@
 
     document.getElementById("reset-filters-btn").addEventListener("click", () => {
       state.track = "all";
+      state.audience = "all";
       state.topic = "all";
       state.query = "";
+      document.getElementById("audience-select").value = "all";
       document.getElementById("topic-select").value = "all";
       document.getElementById("timeline-search").value = "";
       document.querySelectorAll(".filter-chip").forEach((c) => {
@@ -445,11 +574,14 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       state.data = await res.json();
       renderMeta(state.data.meta);
-      renderPrimer(state.data.primer);
+      renderOrientation(state.data.orientation);
       renderComparison(state.data.comparison);
+      renderWatchlist(state.data.watchlist);
+      renderRealityCheck(state.data.realityCheck);
       renderVersions(state.data.versions);
       renderTimeline();
       renderQuiz();
+      if (location.hash) openEntryByHash();
     } catch (err) {
       document.getElementById("timeline-accordion").innerHTML =
         `<p class="empty-state">Unable to load <code>data/timeline.json</code> (${escapeHtml(err.message)}).</p>`;
