@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <script>
+    try {
+      const saved = localStorage.getItem("color-scheme");
+      if (saved === "light" || saved === "dark") {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch {}
+  </script>
+  <title>Poppy (PAP) Evolution Guide — Published 1.0, Draft 1.1 &amp; RFCs</title>
+  <meta
+    name="description"
+    content="Independent field guide tracking the Personal Agent Protocol (Poppy) from draft 0.1 to published 1.0, evolving draft 1.1, and RFCs with pinned upstream commits."
+  />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="shell header-inner">
+      <div class="brand">
+        <a href="#top" class="brand-mark">Poppy / PAP Evolution</a>
+        <span class="brand-sub" id="header-checked">Verified Dec 24, 2026</span>
+      </div>
+      <nav class="header-nav" aria-label="Primary sections">
+        <a href="#what-is-poppy">What is Poppy?</a>
+        <a href="#compare">vs MCP &amp; PACT</a>
+        <a href="#timeline">Evolution</a>
+        <a href="#versions">Versions</a>
+        <a href="#quiz">Quiz</a>
+        <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">
+          <span class="theme-icon theme-icon-to-dark" aria-hidden="true">☾</span>
+          <span class="theme-icon theme-icon-to-light" aria-hidden="true">☀</span>
+          <span class="sr-only theme-label-to-dark">Switch to dark theme</span>
+          <span class="sr-only theme-label-to-light">Switch to light theme</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content" class="shell">
+    <section id="top" class="hero">
+      <p class="eyebrow">Personal Agent Protocol · Product Leader’s Field Guide</p>
+      <h1>What Poppy (PAP) is, how it differs from MCP &amp; PACT, and how it is evolving</h1>
+      <p class="hero-lead" id="hero-subtitle">
+        Independent guide for product leaders and engineers explaining the Personal Agent Protocol in plain English, comparing it against MCP, PACT, and A2A, and tracking every change from draft 0.1 to frozen <strong>Published 1.0</strong> and evolving <strong>Draft 1.1</strong>.
+      </p>
+
+      <div id="status" class="status-strip" aria-label="Current protocol baseline">
+        <article class="status-card status-baseline">
+          <span class="status-label">Build Target · Frozen</span>
+          <strong class="status-value" id="stat-published">Poppy 1.0</strong>
+          <p class="status-meta" id="stat-published-meta">Published Nov 14, 2026 · Frozen hashes</p>
+        </article>
+        <article class="status-card status-draft">
+          <span class="status-label">Active Draft · Moving</span>
+          <strong class="status-value" id="stat-draft">Draft 1.1</strong>
+          <p class="status-meta" id="stat-draft-meta">Upstream head <code id="stat-sha">1dccb1c</code></p>
+        </article>
+        <article class="status-card">
+          <span class="status-label">Latest Verified Check</span>
+          <strong class="status-value" id="stat-checked">Dec 24, 2026</strong>
+          <p class="status-meta">
+            <a id="stat-commit-link" href="https://github.com/personal-agent-protocol/personal-agent-protocol/commit/1dccb1c" target="_blank" rel="noopener noreferrer">Inspect upstream commit ↗</a>
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="what-is-poppy" class="primer-section" aria-labelledby="primer-heading">
+      <div class="section-head">
+        <h2 id="primer-heading">What is Poppy (Personal Agent Protocol)?</h2>
+        <p class="primer-summary" id="primer-summary"></p>
+      </div>
+
+      <div id="primer-pillars" class="pillars-grid"></div>
+
+      <div class="journey-block">
+        <h3 class="subhead">How a customer task flows through Poppy (e.g., an order return)</h3>
+        <ol id="journey-steps" class="journey-grid"></ol>
+      </div>
+    </section>
+
+    <section id="compare" class="compare-section" aria-labelledby="compare-heading">
+      <div class="section-head">
+        <h2 id="compare-heading">How Poppy differs from MCP, PACT, A2A, and UCP</h2>
+        <p class="section-note" id="compare-takeaway"></p>
+      </div>
+
+      <div tabindex="0" role="region" aria-labelledby="compare-table-caption" class="table-wrapper">
+        <table class="compare-table">
+          <caption id="compare-table-caption" class="sr-only">Comparison of Poppy, MCP, PACT, A2A, and UCP protocols</caption>
+          <thead>
+            <tr>
+              <th scope="col">Protocol</th>
+              <th scope="col">Layer</th>
+              <th scope="col">What it solves</th>
+              <th scope="col">What it doesn’t solve</th>
+              <th scope="col">How it relates to Poppy</th>
+            </tr>
+          </thead>
+          <tbody id="compare-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="extensions-band" aria-labelledby="extensions-heading">
+      <div class="section-head">
+        <h2 id="extensions-heading">Published 1.0 Extension Lineup</h2>
+        <p class="section-note">Core version 1.0 ships with six versioned extensions. Mediated Sign-In v1 is transitional.</p>
+      </div>
+      <div id="extensions-list" class="extensions-grid"></div>
+    </section>
+
+    <section id="timeline" class="timeline-section" aria-labelledby="timeline-heading">
+      <div class="section-head timeline-head">
+        <div>
+          <h2 id="timeline-heading">Commit-Pinned Change Timeline</h2>
+          <p class="section-note" id="timeline-count">Showing all verified checkpoints from Oct 9 to Dec 24, 2026.</p>
+        </div>
+        <div class="timeline-actions">
+          <button type="button" id="toggle-all-btn" class="btn-secondary" commandfor="timeline-accordion" command="--toggle-all" aria-expanded="false">
+            <span class="expand">Expand all</span>
+            <span class="collapse">Collapse all</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="controls-bar" role="search" aria-label="Filter protocol timeline">
+        <div class="filter-group" role="group" aria-label="Filter by specification track">
+          <button type="button" class="filter-chip" data-track="all" aria-pressed="true">All</button>
+          <button type="button" class="filter-chip" data-track="draft-1.1" aria-pressed="false">Draft 1.1</button>
+          <button type="button" class="filter-chip" data-track="published-1.0" aria-pressed="false">Published 1.0</button>
+          <button type="button" class="filter-chip" data-track="rfc" aria-pressed="false">RFCs &amp; Research</button>
+          <button type="button" class="filter-chip" data-track="pre-1.0" aria-pressed="false">0.1 – 0.4 History</button>
+        </div>
+        <div class="search-row">
+          <label class="sr-only" for="topic-select">Topic filter</label>
+          <select id="topic-select" class="control-select">
+            <option value="all">All topics</option>
+            <option value="security">Security &amp; Trust</option>
+            <option value="operations">Operations &amp; Approvals</option>
+            <option value="auth">Auth &amp; Scopes</option>
+            <option value="discovery">Discovery &amp; Feedback</option>
+            <option value="conversations">Conversations</option>
+            <option value="commerce">UCP &amp; Commerce</option>
+            <option value="extensions">Extensions</option>
+          </select>
+          <label class="sr-only" for="timeline-search">Search changes, headers, or commits</label>
+          <input
+            type="search"
+            id="timeline-search"
+            class="control-input"
+            placeholder="Search commits, headers (e.g. implementation_feedback_uri, UCP, 403)…"
+            autocomplete="off"
+          />
+        </div>
+      </div>
+
+      <div id="timeline-accordion" class="accordion timeline-list" aria-live="polite"></div>
+      <p id="timeline-empty" class="empty-state" hidden>No checkpoints match the current filters. <button type="button" id="reset-filters-btn" class="link-btn">Reset filters</button></p>
+    </section>
+
+    <section id="versions" class="versions-section" aria-labelledby="versions-heading">
+      <div class="section-head">
+        <h2 id="versions-heading">Specification Version Registry</h2>
+        <p class="section-note">Snapshot dates match upstream <code>content/versions/versions.json</code>. Website publication is distinct from GitHub Releases.</p>
+      </div>
+      <div tabindex="0" role="region" aria-labelledby="versions-table-caption" class="table-wrapper">
+        <table class="versions-table">
+          <caption id="versions-table-caption" class="sr-only">Poppy specification versions and frozen dates</caption>
+          <thead>
+            <tr>
+              <th scope="col">Version</th>
+              <th scope="col">Status</th>
+              <th scope="col">Official Date</th>
+              <th scope="col">Key Contract Milestones</th>
+              <th scope="col">Source</th>
+            </tr>
+          </thead>
+          <tbody id="versions-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="quiz" class="quiz-section" aria-labelledby="quiz-heading">
+      <div class="section-head quiz-head">
+        <div>
+          <h2 id="quiz-heading">Test Your Protocol Mental Model</h2>
+          <p class="section-note">Four scenarios covering the exact rules implementers most often get wrong.</p>
+        </div>
+        <div class="quiz-controls">
+          <span id="quiz-score" class="quiz-score" aria-live="polite">0 / 4 answered</span>
+          <button type="button" id="quiz-reset" class="btn-secondary">Reset quiz</button>
+        </div>
+      </div>
+      <div id="quiz-container" class="quiz-grid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <p>
+        Maintained by <a href="https://devashish.site/" target="_blank" rel="noopener noreferrer">Devashish Shrivastava</a> ·
+        Source data in <a href="https://github.com/devashishPM/pap-evolution/blob/main/data/timeline.json" target="_blank" rel="noopener noreferrer"><code>data/timeline.json</code></a> ·
+        Upstream spec at <a href="https://personalagentprotocol.org/docs/changelog" target="_blank" rel="noopener noreferrer">personalagentprotocol.org</a>.
+      </p>
+      <p class="footer-note">
+        Independent engineering notes — not an official Personal Agent Protocol publication or conformance claim.
+      </p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>

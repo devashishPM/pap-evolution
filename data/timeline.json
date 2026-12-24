@@ -1,0 +1,676 @@
+{
+  "meta": {
+    "title": "Poppy (PAP) Evolution Guide",
+    "subtitle": "Independent field guide tracking the Personal Agent Protocol from draft 0.1 to published 1.0, evolving draft 1.1, and separate RFCs — pinned to exact upstream commits.",
+    "lastChecked": "2026-12-24",
+    "lastCheckedLabel": "December 24, 2026",
+    "upstreamRepo": "https://github.com/personal-agent-protocol/personal-agent-protocol",
+    "upstreamHead": "1dccb1c",
+    "upstreamHeadFull": "1dccb1c",
+    "upstreamHeadUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/1dccb1c",
+    "publishedBaseline": {
+      "version": "1.0",
+      "publishedDate": "2026-11-14",
+      "status": "Published & frozen (build target)",
+      "specUrl": "https://personalagentprotocol.org/docs/1.0/spec"
+    },
+    "activeDraft": {
+      "version": "1.1",
+      "status": "Evolving draft (not frozen)",
+      "changelogUrl": "https://personalagentprotocol.org/docs/changelog#v1-1"
+    },
+    "extensions": [
+      { "name": "Operations", "version": "v3", "role": "Revision-bound user/agent action approvals & at-most-once execution", "url": "https://personalagentprotocol.org/docs/1.0/extensions/operations" },
+      { "name": "Browser Control", "version": "v1", "role": "Human takeover markers (data-poppy-user-step) during browser journeys", "url": "https://personalagentprotocol.org/docs/1.0/extensions/browser-control" },
+      { "name": "UCP", "version": "v1", "role": "Shopping & checkout business protocol integration", "url": "https://personalagentprotocol.org/docs/1.0/extensions/ucp" },
+      { "name": "Disclosures", "version": "v1", "role": "Structured company notices carried inside messages", "url": "https://personalagentprotocol.org/docs/1.0/extensions/disclosures" },
+      { "name": "Links", "version": "v1", "role": "Structured web references attached to responses", "url": "https://personalagentprotocol.org/docs/1.0/extensions/links" },
+      { "name": "Mediated Sign-In", "version": "v1", "role": "Transitional sign-in (planned retirement 2027-03-17; migrate to Direct/Device)", "url": "https://personalagentprotocol.org/docs/1.0/extensions/mediated-sign-in" }
+    ]
+  },
+  "primer": {
+    "summary": "Poppy (Personal Agent Protocol) is an open contract between a customer's personal AI agent and a company. Instead of fragile browser scraping or sharing raw logins, a company publishes one discovery file (poppy.json) that tells personal agents how to identify themselves, request scoped OAuth access, move cleanly across APIs, MCP servers, chat, and web pages, and ask the human for explicit approval before high-stakes actions.",
+    "pillars": [
+      {
+        "title": "One front door (Discovery)",
+        "body": "Companies publish /.well-known/poppy.json listing their supported APIs, MCP servers, company chat agent, website session endpoint, and OAuth rules."
+      },
+      {
+        "title": "Session ≠ Account ≠ Approval",
+        "body": "Poppy separates recognizing a returning agent Session, signing into a customer account with scoped tokens, and getting explicit approval for an exact money/data action."
+      },
+      {
+        "title": "Works across every channel",
+        "body": "A single customer journey can start in an API or MCP tool, hand off to a company support agent, or join a browser session—with clear rules on what carries over and what doesn't."
+      },
+      {
+        "title": "Built for zero-trust safety",
+        "body": "Website text can never authorize an action at another company, timeouts never imply failure, and passing discovery never proves a lookalike domain is the brand you meant."
+      }
+    ],
+    "journey": [
+      {
+        "step": "01",
+        "phase": "Discover",
+        "title": "Find the company's rules",
+        "detail": "The personal agent fetches /.well-known/poppy.json, checks the domain matches, and learns which APIs, MCP tools, chat endpoints, and OAuth scopes exist."
+      },
+      {
+        "step": "02",
+        "phase": "Identify & Sign In",
+        "title": "Start a Session & earn scoped access",
+        "detail": "It sends a signed Poppy-Session header (as anonymous, recognized guest, or signed-in user) and requests only the company-defined OAuth scopes needed for the task."
+      },
+      {
+        "step": "03",
+        "phase": "Act Across Channels",
+        "title": "Call APIs, MCP, chat, or browser",
+        "detail": "It checks order status via API/MCP or talks to the company's support agent—keeping human takeover (Browser Control) and unsupported tasks (tasks.endpoint) explicit."
+      },
+      {
+        "step": "04",
+        "phase": "Approve & Verify",
+        "title": "Approve exact terms, confirm real outcome",
+        "detail": "Before executing a return fee or refund, Operations requires approval over structured terms (not just summary text). Afterward, the business record—not an idle chat—confirms completion."
+      }
+    ]
+  },
+  "comparison": {
+    "takeaway": "These protocols are mostly complementary layers, not winner-take-all rivals: Poppy is the customer-to-company access & approval layer; MCP is how agents call tools; UCP handles checkout flows; A2A handles agent-to-agent messaging; PACT adds cryptographic delegation & receipts over A2A.",
+    "rows": [
+      {
+        "protocol": "Poppy (PAP)",
+        "layer": "Personal Agent ↔ Company",
+        "solves": "Discovery (poppy.json), cross-channel Sessions (API, MCP, chat, web), scoped customer sign-in, and revision-bound human/agent action approvals.",
+        "doesNotSolve": "Does not define tool schemas (uses OpenAPI/MCP), checkout business logic (uses UCP), or settle payments.",
+        "relationship": "The entry contract wrapping a company's channels for personal agents."
+      },
+      {
+        "protocol": "MCP",
+        "layer": "Agent ↔ Tool / Data Server",
+        "solves": "Standardizes how an LLM discovers and invokes tools, prompts, and resources exposed by a server.",
+        "doesNotSolve": "Does not define company-wide channel discovery, browser handoff, or revision-bound consumer approval semantics across channels.",
+        "relationship": "Complementary — poppy.json points personal agents to a company's MCP servers and binds scoped DPoP/Bearer tokens to them."
+      },
+      {
+        "protocol": "PACT",
+        "layer": "Delegated Authority over A2A",
+        "solves": "Cryptographic identity, delegated authority chains, and signed delegated-response receipts across agent-to-agent exchanges.",
+        "doesNotSolve": "Does not define consumer-company discovery, website browser-join flows, or company-defined OAuth scope hints.",
+        "relationship": "Distinct layer — PACT builds on A2A for verifiable delegation receipts; Poppy handles personal-agent ↔ company access and leaves signed human approvals on its roadmap."
+      },
+      {
+        "protocol": "A2A",
+        "layer": "Agent ↔ Agent Messaging",
+        "solves": "Interoperable task delegation, streaming updates, and capability cards between autonomous agents across organizations.",
+        "doesNotSolve": "Does not standardize consumer OAuth sign-in, browser-session continuity, or website action approvals.",
+        "relationship": "Adjacent — Poppy defines its own lightweight 'poppy' conversation protocol rather than requiring a normative A2A binding."
+      },
+      {
+        "protocol": "UCP",
+        "layer": "Commerce & Checkout",
+        "solves": "Structured shopping carts, product discovery, disclosures, and purchase checkout flows.",
+        "doesNotSolve": "Does not replace general customer-service APIs or cross-channel session identity.",
+        "relationship": "Extension — plugs directly into Poppy via UCP v1, where Poppy handles sign-in and UCP checkout review serves as purchase approval."
+      }
+    ]
+  },
+  "versions": [
+    {
+      "id": "1.1",
+      "status": "Draft",
+      "date": "In progress",
+      "headline": "Implementation feedback (§3.5), retry/timeout recovery, operation OTPs, strict metadata failure handling, extension Session claims.",
+      "specUrl": "https://personalagentprotocol.org/docs/changelog#v1-1",
+      "note": "Evolving draft — track changes, keep 1.0 fixtures separate."
+    },
+    {
+      "id": "1.0",
+      "status": "Published",
+      "date": "2026-11-14",
+      "headline": "Frozen build target: strict version gating, 5-minute client assertions, multi-service resource tokens, reply vs business-outcome separation.",
+      "specUrl": "https://personalagentprotocol.org/docs/1.0/spec",
+      "note": "Current authoritative baseline for implementers."
+    },
+    {
+      "id": "0.4",
+      "status": "Frozen RC",
+      "date": "2026-11-10",
+      "headline": "1.0 release candidate: Operations v3 (agent approvals + required terms), Browser Control v1, approval declines, website Operations endpoint, tasks.endpoint.",
+      "specUrl": "https://personalagentprotocol.org/docs/0.4/spec",
+      "note": "Superseded by published 1.0."
+    },
+    {
+      "id": "0.3",
+      "status": "Frozen",
+      "date": "2026-11-04",
+      "headline": "Company-defined OAuth scopes, decoupled Poppy-Session header, Operations v2 (no lifecycle endpoint), UCP/Links/Disclosures v1, issuerless signed-out mode.",
+      "specUrl": "https://personalagentprotocol.org/docs/0.3/spec",
+      "note": "Major architectural pivot from 0.2."
+    },
+    {
+      "id": "0.2",
+      "status": "Frozen",
+      "date": "2026-10-24",
+      "headline": "Optional anonymous sessions, missing-capability feedback, explicit cross-company prompt-injection security rules, conditional MCP DPoP binding.",
+      "specUrl": "https://personalagentprotocol.org/docs/0.2/spec",
+      "note": "Historical snapshot."
+    },
+    {
+      "id": "0.1",
+      "status": "Frozen",
+      "date": "2026-10-09",
+      "headline": "Initial public draft: discovery, OAuth/Device/Mediated sign-in, Session vs Account, DPoP, OpenAPI/MCP routes, conversations, Operations v1.",
+      "specUrl": "https://personalagentprotocol.org/docs/0.1/spec",
+      "note": "First published baseline."
+    }
+  ],
+  "entries": [
+    {
+      "id": "dec24-draft",
+      "date": "2026-12-24",
+      "dateLabel": "Dec 24, 2026",
+      "title": "Draft 1.1 adds signed implementation feedback outside Sessions (§3.5)",
+      "track": "draft-1.1",
+      "trackLabel": "Draft 1.1",
+      "tags": ["discovery", "security"],
+      "commit": "1dccb1c",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/1dccb1c",
+      "compareUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/1eef4ecc98c8f6e3b7199e644a1dc8e9a95c293e...1dccb1c",
+      "summary": "Upstream commit 1dccb1c (Dec 23 UTC) adds organization.implementation_feedback_uri in poppy.json so Personal Agents can report systemic integration flaws—like vague scope text, missing Operations prompts, or thin tool descriptions—without attaching User or Session data.",
+      "points": [
+        "Session-free and user-free: Reports are sent outside any Session (no Poppy-Session header, no User data) and signed as a JWT with a key from the Personal Agent's jwks_uri.",
+        "Works even on broken discovery: A poppy.json that passes host verification (check 1) but fails protected_resources verification (check 2) can still be used solely to report that misconfiguration.",
+        "Audience separation: The JWT sets aud to the Company's HTTPS domain (not the OAuth issuer) and grants no access, preventing cross-company replay.",
+        "Company handling: Verify iss via client metadata, signature, typ, exp, and aud before attributing a report, return HTTP 202, and treat report text as untrusted input if read by a model.",
+        "Blind-signing agents excluded: Agents that blind-sign assertions/delegations do not send implementation reports, since signing requires inspecting aud."
+      ],
+      "implication": "Separate user-level missing-task feedback (inside a Session via feedback.endpoint) from systemic developer feedback (outside any Session via implementation_feedback_uri). Log verified reports for engineering triage, and sanitize text before passing to any LLM.",
+      "links": [
+        { "label": "Commit 1dccb1c (#238)", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/1dccb1c" },
+        { "label": "Official 1.1 Changelog", "url": "https://personalagentprotocol.org/docs/changelog#v1-1" }
+      ]
+    },
+    {
+      "id": "dec20-draft",
+      "date": "2026-12-20",
+      "dateLabel": "Dec 20, 2026",
+      "title": "A timeout does not tell you whether an approved action happened",
+      "track": "draft-1.1",
+      "trackLabel": "Draft 1.1",
+      "tags": ["operations", "security", "extensions"],
+      "commit": "1eef4ec",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/1eef4ecc98c8f6e3b7199e644a1dc8e9a95c293e",
+      "compareUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/dd7f2fee75eabbd0d0eb7ea5465299cc78e98833...1eef4ecc98c8f6e3b7199e644a1dc8e9a95c293e",
+      "summary": "Five commits on Dec 19 UTC clarify safe retries for uncertain outcomes, non-JSON discovery rejections, minimal HTTP 429 handling, namespaced extension claims in Session JWTs, and privacy-rounded delegation timestamps.",
+      "points": [
+        "Uncertain execution guide: Retry an approved action with the exact same approval before its revision expires (honoring Retry-After). If still unknown, check authoritative company records or tell the user the outcome is unconfirmed—never infer failure from a timeout.",
+        "Strict JSON discovery: A non-object response such as an HTML 200 page is treated as no poppy.json document.",
+        "Rate limits: HTTP 429 responses need no JSON body or OAuth error payload; Device Sign-In slow_down stays a separate HTTP 400 case.",
+        "Session extension claims & privacy: Declared extensions may place namespaced fields in Session JWTs (within privacy limits; never granting account access). Delegation iat may be rounded for privacy without changing its lifetime cap."
+      ],
+      "implication": "Model \"outcome unconfirmed\" as a first-class UI and backend state after confirmation—distinct from both \"failed\" and \"succeeded\"—and verify business completion against authoritative order/ticket records.",
+      "links": [
+        { "label": "5-commit diff", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/dd7f2fee75eabbd0d0eb7ea5465299cc78e98833...1eef4ecc98c8f6e3b7199e644a1dc8e9a95c293e" },
+        { "label": "Official 1.1 Changelog", "url": "https://personalagentprotocol.org/docs/changelog#v1-1" }
+      ]
+    },
+    {
+      "id": "dec17-draft",
+      "date": "2026-12-17",
+      "dateLabel": "Dec 17, 2026",
+      "title": "Draft 1.1 separates account verification OTPs from action approval",
+      "track": "draft-1.1",
+      "trackLabel": "Draft 1.1",
+      "tags": ["operations", "auth", "security"],
+      "commit": "0827536",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/0827536cd30d291f66147b686f9da6803642764a",
+      "summary": "Three commits on Dec 16 UTC allow company-issued one-time verification codes bound to an operation revision, tighten client hostname & clock checks, and clarify default resource access tokens.",
+      "points": [
+        "Operation-bound one-time codes: A company may require its own OTP on a specific operation revision. A wrong code preserves that revision; expiry or resend generates a new revision. The agent sends the code only to the issuing company.",
+        "Hostname & clock hygiene: Client key and non-loopback redirect URLs must match the client identifier hostname; Session timestamp tolerance applies symmetrically to both past and future clock skew.",
+        "Default access token clarity: Clarifies what a default (no-resource) token covers and where scopes are looked up; services requiring a dedicated resource token still accept only that token."
+      ],
+      "implication": "Keep three audit trails strictly separate: account verification (OTP/sign-in), exact-revision action approval, and final business outcome. Never leak OTPs or credentials into LLM context or logs.",
+      "links": [
+        { "label": "Operations OTP commit", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/f2dc9cfb76e834efb20ac6fefaf509c70cafe8cf" },
+        { "label": "Host & clock commit", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/8970887cd4b687f99b3ea59148576886afc43f5e" },
+        { "label": "Default resource commit", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/0827536cd30d291f66147b686f9da6803642764a" }
+      ]
+    },
+    {
+      "id": "dec15-rfc",
+      "date": "2026-12-15",
+      "dateLabel": "Dec 15, 2026",
+      "title": "Assertion Sign-In RFC opened (separate from Poppy 1.1)",
+      "track": "rfc",
+      "trackLabel": "RFC Proposal",
+      "tags": ["auth", "security"],
+      "commit": "7d4f6f5",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/blob/7d4f6f57338c5f00d48907f022c3fb9e47e789f3/content/shared/rfcs/assertion-sign-in.mdx",
+      "summary": "A standalone RFC proposes letting a Personal Agent present a signed identity assertion from a company-trusted issuer without a browser handoff. It is a proposal—not part of published 1.0 or draft 1.1.",
+      "points": [
+        "No blanket authority: Presenting an identity assertion does not grant every account scope or approve any business operation.",
+        "Company controls trust & linking: The company chooses trusted issuers and whether to link accounts (account linking is off by default).",
+        "Session lifetime nuance: Refresh tokens are optional; if issued, signing out at the identity issuer alone may not immediately revoke access at the company."
+      ],
+      "implication": "Treat identity proof, account linking, scoped resource access, and operation authorization as four independent gates when designing agent authentication.",
+      "links": [
+        { "label": "Official RFC Index", "url": "https://personalagentprotocol.org/docs/rfcs" },
+        { "label": "Assertion Sign-In RFC", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/blob/7d4f6f57338c5f00d48907f022c3fb9e47e789f3/content/shared/rfcs/assertion-sign-in.mdx" }
+      ]
+    },
+    {
+      "id": "dec05-update",
+      "date": "2026-12-05",
+      "dateLabel": "Dec 5, 2026",
+      "title": "Draft 1.1 distinguishes missing metadata (404) from a failed discovery check",
+      "track": "draft-1.1",
+      "trackLabel": "Draft 1.1",
+      "tags": ["discovery", "auth", "security"],
+      "commit": "df08e8f",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/df08e8f2c8063cd34803a7c0aab470119105667f",
+      "summary": "Hardens token selection when service-specific protected-resource metadata fails to load: agents must fail closed instead of falling back to a broader default token.",
+      "points": [
+        "Genuine absence only: Only a real HTTP 404 or valid metadata naming the company's default resource permits falling back to the default access token.",
+        "Fail closed on errors: Timeouts, 5xx, 401/403 gateway blocks, malformed JSON, or mismatched resource names halt signed-in calls to that service until discovery succeeds."
+      ],
+      "implication": "Make authorization-discovery failures observable in telemetry separately from access-denied errors—and never silently widen token scope when a metadata probe times out.",
+      "links": [
+        { "label": "Commit df08e8f", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/df08e8f2c8063cd34803a7c0aab470119105667f" },
+        { "label": "Draft §4.5 Access Tokens", "url": "https://personalagentprotocol.org/docs/1.1/spec#access-tokens" }
+      ]
+    },
+    {
+      "id": "dec03-draft",
+      "date": "2026-12-03",
+      "dateLabel": "Dec 3, 2026",
+      "title": "Draft 1.1 refines client compatibility metadata, per-service terms, and logos",
+      "track": "draft-1.1",
+      "trackLabel": "Draft 1.1",
+      "tags": ["discovery", "extensions"],
+      "commit": "c122358",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/c1223588c289269b905839f2eee7d1d986b91de0",
+      "compareUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/589743afa56ee02bea71d1509c29b0b4ca5b3e50...c1223588c289269b905839f2eee7d1d986b91de0",
+      "summary": "Adds optional client version capability reporting, per-endpoint terms links (tos_uri), and recommended company logos in discovery.",
+      "points": [
+        "Client compatibility: Optional poppy metadata lists versions supported by every install of that agent—useful for rollout planning, not for inferring a specific session's negotiated version.",
+        "Per-service terms: Optional tos_uri sits on each API or company-agent entry; displaying terms informs the user but does not constitute legal acceptance or action approval.",
+        "Organization logo: organization.logo_uri is recommended with a domain/name fallback, and never substitutes for domain identity verification."
+      ],
+      "implication": "Keep negotiated session versions, service terms links, and user action approvals as distinct records; never treat a brand logo as proof of identity.",
+      "links": [
+        { "label": "Commit comparison", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/589743afa56ee02bea71d1509c29b0b4ca5b3e50...c1223588c289269b905839f2eee7d1d986b91de0" }
+      ]
+    },
+    {
+      "id": "nov29-research",
+      "date": "2026-11-29",
+      "dateLabel": "Nov 29, 2026",
+      "title": "External ecosystem notes: Poppy over AGTP & Agent Liaison Protocol",
+      "track": "rfc",
+      "trackLabel": "Ecosystem Research",
+      "tags": ["security", "conversations"],
+      "commit": "",
+      "summary": "Two outside drafts explore Poppy interop—neither is a Poppy spec release or verified implementation, but both highlight the boundary between agent attribution and human consent.",
+      "points": [
+        "Poppy over Agent Transfer Protocol (IETF Internet-Draft): Proposes signed attribution for agent exchanges while keeping sign-in on HTTPS; proves which agent asserted approval, not that the human saw the exact terms.",
+        "Agent Liaison Protocol v0.1 (§12.6): Sketches agent-to-agent handoffs across two different people; if a task crosses to another person's agent, that person's approval remains an independent decision."
+      ],
+      "implication": "Agent identity, account scope, and human approval of exact fee/return terms are three different questions—especially in multi-party workflows.",
+      "links": [
+        { "label": "IETF draft-hood-agentproto-poppy-over-agtp-00", "url": "https://datatracker.ietf.org/doc/html/draft-hood-agentproto-poppy-over-agtp-00#section-14" },
+        { "label": "Agent Liaison Protocol §12.6", "url": "https://agentliaisonprotocol.org/docs/spec/#126-poppy-the-personal-agent-protocol" }
+      ]
+    },
+    {
+      "id": "nov24-draft",
+      "date": "2026-11-24",
+      "dateLabel": "Nov 24, 2026",
+      "title": "Draft 1.1 opens with User ID rotation, operator signatures, and known task gaps",
+      "track": "draft-1.1",
+      "trackLabel": "Draft 1.1",
+      "tags": ["auth", "security", "discovery"],
+      "commit": "589743a",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/589743afa56ee02bea71d1509c29b0b4ca5b3e50",
+      "summary": "Following the Nov 17 draft 1.1 scaffold, early proposals land for pseudonymous User ID replacement, signed authorization-server requests, up to 50 known task gaps, and offline_access handling.",
+      "points": [
+        "User ID replacement: Permitted on user request or after 28 days unused without a refresh token; old Session state does not carry over.",
+        "Operator signatures: Recommends signed authorization-server requests covering content digests, separate from client assertion checks.",
+        "Known task gaps: Companies can advertise up to 50 known gaps by ID for structured reporting (not permission to attempt them).",
+        "Offline access: When advertised, request offline_access during sign-in; granting only offline_access counts as a decline for the task."
+      ],
+      "implication": "Treat draft 1.1 proposals as forward-looking design signals while keeping production adapters pinned strictly to published 1.0.",
+      "links": [
+        { "label": "Commit 589743a", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/589743afa56ee02bea71d1509c29b0b4ca5b3e50" },
+        { "label": "Published 1.0 Spec", "url": "https://personalagentprotocol.org/docs/1.0/spec" }
+      ]
+    },
+    {
+      "id": "nov15-v1",
+      "date": "2026-11-14",
+      "dateLabel": "Nov 14, 2026",
+      "title": "Poppy 1.0 published and frozen — the authoritative build target",
+      "track": "published-1.0",
+      "trackLabel": "Published 1.0",
+      "tags": ["auth", "conversations", "operations", "security", "extensions"],
+      "commit": "85b41ff",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/85b41ff27e8f6a098d06b71f14d83b1513c728a5",
+      "compareUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/31c87cc353933907157b18f06bf31ac3f168f415...85b41ff27e8f6a098d06b71f14d83b1513c728a5",
+      "summary": "Poppy 1.0 freezes with SHA-256 page hashes in versions.json, locking in version gating, 5-minute client assertions, multi-service resource tokens, and clear separation between reply activity and completed business work.",
+      "table": {
+        "caption": "Poppy 1.0 frozen contract highlights",
+        "headers": ["Area", "Published 1.0 Contract"],
+        "rows": [
+          ["Version gating", "Each side sends only fields, values, and events supported by the peer's negotiated version (Poppy-Version for company responses; discovery version for agent requests)."],
+          ["Client assertions", "exp must be at most 5 minutes after iat with a unique unguessable jti. Companies may reject longer lifetimes and must not reject solely for being <= 5 min."],
+          ["Resource access", "Sign in without a resource to cover every service offered to that agent (including future services); later token requests name one resource or none for default. MCP tokens stay bound to the MCP server URL."],
+          ["Conversation state", "working means still replying (including accepted unacted requests). A days-long refund is not working; idle is never proof a business action completed."],
+          ["Mediated Sign-In v1", "Planned retirement set to March 17, 2027 — migrate toward Direct or Device Sign-In."]
+        ]
+      },
+      "implication": "Build and test production integrations against frozen 1.0: isolate MCP resource tokens, enforce 5-minute assertion lifetimes, and never conflate conversation idle state with business completion.",
+      "links": [
+        { "label": "Published 1.0 Spec", "url": "https://personalagentprotocol.org/docs/1.0/spec" },
+        { "label": "1.0 Changelog", "url": "https://personalagentprotocol.org/docs/changelog#v1-0" },
+        { "label": "Publication diff", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/31c87cc353933907157b18f06bf31ac3f168f415...85b41ff27e8f6a098d06b71f14d83b1513c728a5" }
+      ]
+    },
+    {
+      "id": "nov14-rc",
+      "date": "2026-11-14",
+      "dateLabel": "Nov 13–14, 2026",
+      "title": "Pre-1.0 security hardening: complete UCP scopes, PAR, PS384, and DPoP key retention",
+      "track": "published-1.0",
+      "trackLabel": "Pre-1.0 Security",
+      "tags": ["security", "auth", "commerce"],
+      "commit": "31c87cc",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/31c87cc353933907157b18f06bf31ac3f168f415",
+      "compareUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/ad20217d3cb97f50345d41748a393600d6e8c779...31c87cc353933907157b18f06bf31ac3f168f415",
+      "summary": "Eleven commits right before the 1.0 freeze close major OAuth/consent edge cases—most importantly reversing UCP's earlier incremental-scope wording.",
+      "points": [
+        "UCP scopes correction: Always request every scope still needed (including earlier grants to keep); the company grants only explicitly named scopes—no silent carry-forward.",
+        "Consent transparency: Direct and Device consent screens must list all granted scopes; Direct sign-in uses prompt=consent unless redirect is guaranteed to return to the opening device.",
+        "Crypto & PAR: Companies must accept both ES256 and PS384 for assertions/delegations, agents retain the same DPoP key across refreshes, and Pushed Authorization Requests (PAR) must be used whenever required.",
+        "Conversation safety: Unknown role defaults to company content, unknown author.type defaults to agent, and supplied author identity fields are ignored by the company."
+      ],
+      "implication": "Never carry forward prior OAuth scopes implicitly, test both ES256 and PS384 signing paths, and never promote unknown conversation roles to human evidence.",
+      "links": [
+        { "label": "11-commit security diff", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/ad20217d3cb97f50345d41748a393600d6e8c779...31c87cc353933907157b18f06bf31ac3f168f415" },
+        { "label": "UCP v1 Extension", "url": "https://personalagentprotocol.org/docs/1.0/extensions/ucp" }
+      ]
+    },
+    {
+      "id": "nov12-draft10",
+      "date": "2026-11-12",
+      "dateLabel": "Nov 11–12, 2026",
+      "title": "Draft 1.0 opens: organization.name is explicitly unconfirmed",
+      "track": "pre-1.0",
+      "trackLabel": "0.4 → 1.0",
+      "tags": ["discovery", "security"],
+      "commit": "ad20217",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/ad20217d3cb97f50345d41748a393600d6e8c779",
+      "summary": "The 1.0 draft branches from frozen 0.4 and clarifies a crucial trust boundary: passing discovery validation does not prove a lookalike domain is the brand the user meant.",
+      "points": [
+        "Unconfirmed display name: A spoofed domain can pass every cryptographic discovery check while claiming any organization.name.",
+        "UI guidance: When uncertain whether a domain belongs to the intended company, show the domain alongside the display name and surface the uncertainty clearly."
+      ],
+      "implication": "Keep domain selection, discovery verification, account auth, and operation approval as separate checks—never award \"verified business\" status from poppy.json alone.",
+      "links": [
+        { "label": "Commit #179 (unconfirmed name)", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/c71f515546e152e2428022e57d501e35548a0833" }
+      ]
+    },
+    {
+      "id": "nov11-v04",
+      "date": "2026-11-10",
+      "dateLabel": "Nov 10–11, 2026",
+      "title": "Poppy 0.4 frozen as 1.0 RC: explicit approval declines & cross-device phishing limits",
+      "track": "pre-1.0",
+      "trackLabel": "Frozen 0.4 RC",
+      "tags": ["operations", "security", "auth"],
+      "commit": "4803900",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/48039002795c9ebb390f1966fb70f82e4790efb6",
+      "summary": "Version 0.4 freezes as the 1.0 release candidate, adding explicit approval_declined responses, anti-loop rules for revised terms, and cross-device consent phishing safeguards.",
+      "points": [
+        "Approval can be declined: Even with a valid approval, a Company may return HTTP 403 error=approval_declined (or MCP isError=true). The agent must tell the user and never automatically resend or re-approve.",
+        "No revision loops: If terms change after agent approval, ask the user rather than stretching standing instructions to approve the new revision.",
+        "Cross-device sign-in risk: Direct Sign-In opened on a different device inherits RFC 10027 consent-phishing risks even when passkeys are used; prefer same-device redirects."
+      ],
+      "implication": "Model approval_declined separately from execution errors and never build silent retry loops around declined or modified operation terms.",
+      "links": [
+        { "label": "Publish 0.4 RC (#175)", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/48039002795c9ebb390f1966fb70f82e4790efb6" },
+        { "label": "Approval declines (#169)", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/2ae1f86ea37d84d445e6f924dc31296b183521c" }
+      ]
+    },
+    {
+      "id": "nov10-ops3",
+      "date": "2026-11-09",
+      "dateLabel": "Nov 9–10, 2026",
+      "title": "Operations v3 (agent approvals + required terms) & Browser Control v1",
+      "track": "pre-1.0",
+      "trackLabel": "Draft 0.4",
+      "tags": ["operations", "extensions", "security"],
+      "commit": "a2f16ec",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/a2f16ec4c38e111289c12d7fbd8fec57b8aba06e",
+      "summary": "Breaking Operations v3 enables instruction-backed agent approvals while mandating structured terms, and Browser Control v1 standardizes handing the browser back to the human.",
+      "points": [
+        "Operations v3: Required approver field is either user or agent (agent approval must rest on a user instruction covering that exact revision, never website text).",
+        "Structured terms mandatory: Every consequential amount, recipient, date, and condition must live in terms; summary is optional.",
+        "Browser Control v1: data-poppy-user-step marks a step for the human; while the user has control, the model performs zero browser actions until the user releases control.",
+        "Signed-out page fetching: Non-browser HTTP clients send Session headers only to exact organization.domain HTTPS URLs (no token/ath; re-sign only same-host redirects)."
+      ],
+      "implication": "Always inspect structured terms (not persuasive summaries) and record user-approved, agent-approved, and user-performed steps separately.",
+      "links": [
+        { "label": "Operations v3 (#156)", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/6522b2eca04daf38062fd1fd903fe9364c6c81ef" },
+        { "label": "Browser Control v1 (#163)", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/3fe33e9fb43dece8005a26bc811b765c9f4e6dc0" }
+      ]
+    },
+    {
+      "id": "nov09-webops",
+      "date": "2026-11-08",
+      "dateLabel": "Nov 8–9, 2026",
+      "title": "Website Operations approval endpoint & per-Session tasks.endpoint",
+      "track": "pre-1.0",
+      "trackLabel": "Draft 0.4",
+      "tags": ["operations", "discovery"],
+      "commit": "b2569c5",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/b2569c552d100922e7d60829d33a0fc50d88e822",
+      "summary": "Adds an explicit approval-recording flow for agent browsers (HTTP 403 Poppy-Operation → HTTP 204 record → browser retry) and consolidates exclusions, skills, and feedback into tasks.endpoint.",
+      "points": [
+        "Website Operations flow: Joined browser gets HTTP 403 with Poppy-Operation header (sid + ref); agent posts Poppy-Approval directly to the Operations endpoint (HTTP 204 records without executing), then browser retries the action.",
+        "Status lookup on uncertain browser retries: Querying the recorded ref returns approved, performing, or performed so the agent doesn't ask twice.",
+        "Session task coverage: tasks.endpoint replaces standalone excluded_tasks/skill_index/feedback URLs and is fetched with GET + Session header without an access token."
+      ],
+      "implication": "Preserve Poppy-Operation headers through CDNs/WAFs, never pass approvals through page DOM, and keep cross-interface approvals strictly non-transferable.",
+      "links": [
+        { "label": "Website Operations (#150+)", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/74e15e24307310ad967a3de5c8700594a30ce527" },
+        { "label": "Session tasks.endpoint", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/b2569c552d100922e7d60829d33a0fc50d88e822" }
+      ]
+    },
+    {
+      "id": "nov07-conv",
+      "date": "2026-11-06",
+      "dateLabel": "Nov 6–8, 2026",
+      "title": "Conversation state redesign, idempotent request IDs, and Session isolation",
+      "track": "pre-1.0",
+      "trackLabel": "Draft 0.4",
+      "tags": ["conversations", "security", "operations"],
+      "commit": "a2ca25a",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/a2ca25ab43eccc045bc7f2b86d3b579088da9af1",
+      "summary": "Replaces single conversation status with four orthogonal booleans/fields, adds per-User request deduplication, portable cross-Session approvals, and per-User DPoP key isolation.",
+      "points": [
+        "Orthogonal conversation state: Separate working, handoff, responder, and closed fields allow background work to continue while awaiting human handoff.",
+        "Idempotent POSTs & close races: Every POST carries a unique id; closing returns HTTP 202 and may overtake queued work—wait for working=false if prior requests must finish.",
+        "Session lookup & privacy: Companies key Sessions by client_id + sid + User ID; each DPoP key must be used for one User ID only to prevent cross-company tracking.",
+        "Approval evidence fields: Adds approved_at and input_type (agent-asserted metadata, never PII or cryptographic proof of human tap)."
+      ],
+      "implication": "Track request acceptance, queue execution, human handoff, closure, and backend outcome as five distinct states.",
+      "links": [
+        { "label": "Conversation state commit", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/d988ed2f3371a382b8b9d3ba5327948768f5370a" },
+        { "label": "Session isolation commit", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/a2ca25ab43eccc045bc7f2b86d3b579088da9af1" }
+      ]
+    },
+    {
+      "id": "nov05-v03",
+      "date": "2026-11-04",
+      "dateLabel": "Nov 3–5, 2026",
+      "title": "Poppy 0.3 frozen & 0.4 begins: UCP commerce, version negotiation, and browser scope",
+      "track": "pre-1.0",
+      "trackLabel": "Frozen 0.3 → 0.4",
+      "tags": ["commerce", "extensions", "auth", "discovery"],
+      "commit": "a695d38",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/a695d38f4653f466b6f8368db997f2590317e5bb",
+      "summary": "Version 0.3 freezes with UCP v1, Links v1, Disclosures v1, and issuerless signed-out adoption; draft 0.4 immediately adds Poppy-Version / Poppy-Extensions headers and poppy:browser-sign-in.",
+      "points": [
+        "UCP v1 + extension envelope: UCP handles shopping/checkout approval while Poppy provides discovery, identity, and sign-in; extension content moves under extensions.*.",
+        "Version negotiation: Requests carrying Poppy-Session also carry Poppy-Version and Poppy-Extensions; selections stay fixed for the Session lifetime.",
+        "Browser sign-in scope: Signed-in browser joining requires poppy:browser-sign-in; companies granting full website account access advertise web.unscoped: true.",
+        "Incremental signed-out adoption: Companies without an OAuth issuer can adopt Poppy using lowercase domain origin as company identifier."
+      ],
+      "implication": "Check whether a joined browser session enforces API scopes or unlocks full account access (web.unscoped), and always keep the agent's browser separate from the user's personal browser.",
+      "links": [
+        { "label": "Publish 0.3 commit", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/2289293d7af2e0df2a82bce89d60c1b40443750d" },
+        { "label": "Negotiation & browser scope diff", "url": "https://github.com/personal-agent-protocol/personal-agent-protocol/compare/7205250c6fb7d4a181707898fa418911ccbcb163...a695d38f4653f466b6f8368db997f2590317e5bb" }
+      ]
+    },
+    {
+      "id": "oct28-v03",
+      "date": "2026-10-28",
+      "dateLabel": "Oct 24–28, 2026",
+      "title": "0.2 frozen → 0.3 pivot: company scopes, decoupled Sessions, and Operations v2",
+      "track": "pre-1.0",
+      "trackLabel": "0.2 → 0.3 Pivot",
+      "tags": ["auth", "operations", "conversations"],
+      "commit": "39b35bd",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/39b35bdf240fc07f157d6ca4e29b5a41d4b36b5d",
+      "summary": "The biggest structural pivot in Poppy's history: generic scopes disappear, Poppy-Session decouples from OAuth sign-in, and Operations v2 strips out the dedicated lifecycle/cancel API.",
+      "table": {
+        "caption": "Architectural shift from 0.2 to 0.3",
+        "headers": ["Capability", "Before (0.1 / 0.2)", "After (0.3+)"],
+        "rows": [
+          ["OAuth scopes", "Protocol-wide poppy:read / poppy:write", "Company-defined OAuth scopes with optional risk hints (changes, personal_data)."],
+          ["Session identity", "Session tokens coupled to sign-in", "Signed Poppy-Session header independent of OAuth access/refresh tokens."],
+          ["Operations model", "Dedicated lifecycle endpoint (status, tracking, cancel, standing approval)", "Operations v2: approve exact terms, retry original request with approval (at-most-once)."],
+          ["MCP continuity", "Shared-session assumption", "MCP may ignore Session headers; stateless calls do not join cart or conversation state."]
+        ]
+      },
+      "implication": "Never assume a universal permission ladder or a protocol-level cancellation API—business status, refunds, and cancellations remain application responsibilities.",
+      "links": [
+        { "label": "Frozen 0.2 Spec", "url": "https://personalagentprotocol.org/docs/0.2/spec" },
+        { "label": "Frozen 0.3 Spec", "url": "https://personalagentprotocol.org/docs/0.3/spec" }
+      ]
+    },
+    {
+      "id": "oct09-v01",
+      "date": "2026-10-09",
+      "dateLabel": "Oct 9–20, 2026",
+      "title": "Poppy 0.1 baseline & 0.2 additions: anonymous sessions and prompt-injection rules",
+      "track": "pre-1.0",
+      "trackLabel": "0.1 → 0.2 Baseline",
+      "tags": ["discovery", "security", "auth"],
+      "commit": "99af889",
+      "commitUrl": "https://github.com/personal-agent-protocol/personal-agent-protocol/commit/99af88988334fbc054583f8ce221915b1cca84d6",
+      "summary": "Initial public specification establishing discovery, OAuth/Device/Mediated sign-in, DPoP, OpenAPI/MCP routes, conversations, and human handoff—followed by 0.2's anonymous guest sessions and cross-company prompt-injection rules.",
+      "points": [
+        "Three distinct visitor states (0.2): Ephemeral anonymous browsing (never signed in), recognized pseudonymous guest, and authenticated account.",
+        "Prompt-injection boundary (0.2): Company content is untrusted data and can never authorize actions at another company or substitute for user approval.",
+        "Sign-out semantics: Signing out does not automatically cancel accepted or confirmed operations; token expiry is distinct from sign-out."
+      ],
+      "implication": "Keep Poppy (personal-agent/company access), Operations (exact-revision approval), and A2A/PACT (agent-to-agent delegation) as separate architectural layers.",
+      "links": [
+        { "label": "Frozen 0.1 Spec", "url": "https://personalagentprotocol.org/docs/0.1/spec" },
+        { "label": "Official Changelog", "url": "https://personalagentprotocol.org/docs/changelog" }
+      ]
+    }
+  ],
+  "quizzes": [
+    {
+      "id": "q-timeout",
+      "topic": "Draft 1.1 · Uncertain Outcomes",
+      "question": "A user approves a refund operation, the agent submits the approved request, and the HTTP request times out. What should the agent do?",
+      "options": [
+        {
+          "label": "Mark the refund failed and immediately create a fresh operation asking the user to approve again.",
+          "correct": false,
+          "explanation": "Incorrect. A timeout does not tell you whether the action happened—creating a fresh operation risks double execution."
+        },
+        {
+          "label": "Retry with the exact same approval before its revision expires (honoring Retry-After), or reconcile against authoritative company records and report 'unconfirmed'.",
+          "correct": true,
+          "explanation": "Correct! Draft 1.1 (§guides) makes 'outcome unconfirmed' distinct from failure. Reuse the exact approval while valid, then verify in business records."
+        },
+        {
+          "label": "Assume the refund succeeded once conversation state becomes idle.",
+          "correct": false,
+          "explanation": "Incorrect. Published 1.0 explicitly states that conversation working=false / idle only means the agent finished replying—never proof that business work completed."
+        }
+      ]
+    },
+    {
+      "id": "q-feedback",
+      "topic": "Draft 1.1 §3.5 · Implementation Feedback",
+      "question": "A Personal Agent hits a broken poppy.json whose OAuth issuer metadata mismatches protected_resources, and wants to notify the Company via implementation_feedback_uri. What headers/data should it include?",
+      "options": [
+        {
+          "label": "Send the Poppy-Session header and the user's OAuth access token so the company can look up the user's session logs.",
+          "correct": false,
+          "explanation": "Incorrect. Section 3.5 strictly prohibits Poppy-Session headers and User data on implementation feedback requests."
+        },
+        {
+          "label": "Send a JWT signed with a key from the Personal Agent's jwks_uri (aud set to the Company's HTTPS domain), outside any Session and with zero User data.",
+          "correct": true,
+          "explanation": "Correct! Implementation reports are Session-free, carry no User data, and use aud=Company HTTPS domain so even broken-issuer discovery documents can receive bug reports."
+        },
+        {
+          "label": "Drop the report—once check 2 fails, the poppy.json document cannot be used for anything at all.",
+          "correct": false,
+          "explanation": "Incorrect. Commit 1dccb1c specifically carves out one exception: a document passing check 1 (host match) but failing check 2 may still be used solely to send an implementation report about that failure."
+        }
+      ]
+    },
+    {
+      "id": "q-ucp-scopes",
+      "topic": "Published 1.0 · UCP & Scopes",
+      "question": "A user already granted orders:read earlier in a UCP session and now needs checkout:write too. Which scopes should the agent request?",
+      "options": [
+        {
+          "label": "Request only checkout:write — UCP automatically carries forward earlier scopes.",
+          "correct": false,
+          "explanation": "Incorrect. Pre-1.0 security fixes (Nov 13–14) reversed the earlier incremental-only wording; companies grant only explicitly named scopes."
+        },
+        {
+          "label": "Request every scope still needed (both orders:read and checkout:write) and inspect the returned grant.",
+          "correct": true,
+          "explanation": "Correct! Published 1.0 requires naming all scopes still needed (no silent carry-forward) and treating the response's returned scope list as authoritative."
+        },
+        {
+          "label": "Request poppy:write to cover all company actions at once.",
+          "correct": false,
+          "explanation": "Incorrect. Protocol-wide poppy:read / poppy:write scopes were removed in 0.3 in favor of company-defined OAuth scopes."
+        }
+      ]
+    },
+    {
+      "id": "q-declined",
+      "topic": "Published 1.0 · Operations v3",
+      "question": "An agent submits an approved operation and receives HTTP 403 error=approval_declined with a suggested alternative from the Company. What is the valid protocol behavior?",
+      "options": [
+        {
+          "label": "Accept the Company's suggested alternative automatically under the user's prior standing instruction.",
+          "correct": false,
+          "explanation": "Incorrect. Company text/alternatives are untrusted content—never authorization to approve revised terms automatically."
+        },
+        {
+          "label": "Inform the user of the decline (and any alternative) without resending that approval or auto-approving revised terms.",
+          "correct": true,
+          "explanation": "Correct! A valid approval is not an execution guarantee; on approval_declined, surface the outcome to the user and obtain fresh approval if they want to proceed with new terms."
+        },
+        {
+          "label": "Retry the same approval once more with approver='agent'.",
+          "correct": false,
+          "explanation": "Incorrect. Operations v3 explicitly forbids resending a declined approval or looping over revised terms."
+        }
+      ]
+    }
+  ]
+}

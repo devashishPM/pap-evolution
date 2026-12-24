@@ -1,0 +1,460 @@
+(() => {
+  const state = {
+    data: null,
+    track: "all",
+    topic: "all",
+    query: "",
+    quizAnswers: new Map(),
+  };
+
+  /* ---------- Color Scheme Toggle (Modern Web Guidance two-state override) ---------- */
+  function getSystemScheme() {
+    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+  }
+
+  function getStoredScheme() {
+    try {
+      const val = localStorage.getItem("color-scheme");
+      return val === "light" || val === "dark" ? val : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function applyColorSchemeMeta(scheme) {
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = scheme ?? "light dark";
+  }
+
+  function initThemeToggle() {
+    const btn = document.getElementById("theme-toggle");
+    if (!btn) return;
+
+    btn.addEventListener("click", () => {
+      const system = getSystemScheme();
+      const rendered = getStoredScheme() ?? system;
+      const target = rendered === "dark" ? "light" : "dark";
+
+      try {
+        if (target === system) {
+          localStorage.removeItem("color-scheme");
+          applyColorSchemeMeta(null);
+        } else {
+          localStorage.setItem("color-scheme", target);
+          applyColorSchemeMeta(target);
+        }
+      } catch {
+        applyColorSchemeMeta(target === system ? null : target);
+      }
+    });
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === "color-scheme") {
+        applyColorSchemeMeta(e.newValue === "light" || e.newValue === "dark" ? e.newValue : null);
+      }
+    });
+  }
+
+  /* ---------- Helpers ---------- */
+  function escapeHtml(str) {
+    return String(str)
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;");
+  }
+
+  function formatInlineCode(str) {
+    return escapeHtml(str).replace(
+      /\b([a-z][a-z0-9_]*\.[a-z0-9_.]+|Poppy-[A-Za-z-]+|data-poppy-[a-z-]+|poppy:[a-z-]+|approval_declined|version_unsupported|version_mismatch|invalid_session|session_ended|offline_access|jwks_uri|Retry-After|poppy\.json)\b/g,
+      "<code>$1</code>"
+    );
+  }
+
+  /* ---------- Render Meta & Extensions ---------- */
+  function renderMeta(meta) {
+    document.getElementById("header-checked").textContent = `Verified ${meta.lastCheckedLabel}`;
+    document.getElementById("hero-subtitle").textContent = meta.subtitle;
+    document.getElementById("stat-published").textContent = `Poppy ${meta.publishedBaseline.version}`;
+    document.getElementById("stat-published-meta").textContent = `Published ${meta.publishedBaseline.publishedDate} · Frozen build target`;
+    document.getElementById("stat-draft").textContent = `Draft ${meta.activeDraft.version}`;
+    document.getElementById("stat-sha").textContent = meta.upstreamHead;
+    document.getElementById("stat-checked").textContent = meta.lastCheckedLabel;
+    const commitLink = document.getElementById("stat-commit-link");
+    commitLink.href = meta.upstreamHeadUrl;
+
+    const extList = document.getElementById("extensions-list");
+    extList.innerHTML = meta.extensions
+      .map(
+        (ext) => `
+        <article class="ext-card">
+          <div class="ext-top">
+            <a class="ext-name" href="${escapeHtml(ext.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(ext.name)}</a>
+            <span class="ext-ver">${escapeHtml(ext.version)}</span>
+          </div>
+          <p class="ext-role">${formatInlineCode(ext.role)}</p>
+        </article>`
+      )
+      .join("");
+  }
+
+  /* ---------- Render Primer & Comparison ---------- */
+  function renderPrimer(primer) {
+    if (!primer) return;
+    document.getElementById("primer-summary").innerHTML = formatInlineCode(primer.summary);
+
+    document.getElementById("primer-pillars").innerHTML = primer.pillars
+      .map(
+        (p) => `
+        <article class="pillar-card">
+          <h3>${escapeHtml(p.title)}</h3>
+          <p>${formatInlineCode(p.body)}</p>
+        </article>`
+      )
+      .join("");
+
+    document.getElementById("journey-steps").innerHTML = primer.journey
+      .map(
+        (j) => `
+        <li class="journey-step">
+          <span class="journey-tag">${escapeHtml(j.step)} · ${escapeHtml(j.phase)}</span>
+          <strong class="journey-title">${escapeHtml(j.title)}</strong>
+          <p class="journey-detail">${formatInlineCode(j.detail)}</p>
+        </li>`
+      )
+      .join("");
+  }
+
+  function renderComparison(comparison) {
+    if (!comparison) return;
+    document.getElementById("compare-takeaway").innerHTML = formatInlineCode(comparison.takeaway);
+
+    document.getElementById("compare-tbody").innerHTML = comparison.rows
+      .map((r, idx) => {
+        const cls = idx === 0 ? ' class="compare-row-poppy"' : "";
+        return `
+          <tr${cls}>
+            <th scope="row">${escapeHtml(r.protocol)}</th>
+            <td data-label="Layer"><strong>${escapeHtml(r.layer)}</strong></td>
+            <td data-label="What it solves">${formatInlineCode(r.solves)}</td>
+            <td data-label="What it doesn’t solve">${formatInlineCode(r.doesNotSolve)}</td>
+            <td data-label="Relation to Poppy">${formatInlineCode(r.relationship)}</td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  /* ---------- Render Versions Table ---------- */
+  function renderVersions(versions) {
+    const tbody = document.getElementById("versions-tbody");
+    tbody.innerHTML = versions
+      .map((v) => {
+        const pillClass =
+          v.status === "Published"
+            ? "pill-published"
+            : v.status === "Draft"
+            ? "pill-draft"
+            : "pill-frozen";
+        return `
+          <tr>
+            <th scope="row">Poppy ${escapeHtml(v.id)}</th>
+            <td data-label="Status"><span class="status-pill ${pillClass}">${escapeHtml(v.status)}</span></td>
+            <td data-label="Official Date"><code>${escapeHtml(v.date)}</code></td>
+            <td data-label="Key Milestones">${formatInlineCode(v.headline)}</td>
+            <td data-label="Source"><a href="${escapeHtml(v.specUrl)}" target="_blank" rel="noopener noreferrer">Official docs ↗</a></td>
+          </tr>`;
+      })
+      .join("");
+  }
+
+  /* ---------- Render Timeline ---------- */
+  function matchesFilters(entry) {
+    if (state.track !== "all" && entry.track !== state.track) return false;
+    if (state.topic !== "all" && !(entry.tags || []).includes(state.topic)) return false;
+    if (state.query) {
+      const q = state.query.toLowerCase();
+      const hay = [
+        entry.title,
+        entry.dateLabel,
+        entry.summary,
+        entry.implication,
+        entry.commit,
+        ...(entry.points || []),
+        ...(entry.tags || []),
+        ...(entry.table ? entry.table.rows.flat() : []),
+      ]
+        .join(" ")
+        .toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  }
+
+  function renderEntryTable(table) {
+    if (!table) return "";
+    const headers = table.headers.map((h) => `<th scope="col">${escapeHtml(h)}</th>`).join("");
+    const rows = table.rows
+      .map(
+        (r) => `
+        <tr>
+          <th scope="row">${formatInlineCode(r[0])}</th>
+          ${r
+            .slice(1)
+            .map((cell, idx) => `<td data-label="${escapeHtml(table.headers[idx + 1] || "")}">${formatInlineCode(cell)}</td>`)
+            .join("")}
+        </tr>`
+      )
+      .join("");
+    return `
+      <div tabindex="0" role="region" aria-label="${escapeHtml(table.caption || "Contract changes")}" class="table-wrapper">
+        <table>
+          <thead><tr>${headers}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`;
+  }
+
+  function renderTimeline() {
+    const container = document.getElementById("timeline-accordion");
+    const emptyEl = document.getElementById("timeline-empty");
+    const countEl = document.getElementById("timeline-count");
+
+    const filtered = state.data.entries.filter(matchesFilters);
+    const total = state.data.entries.length;
+    countEl.textContent =
+      filtered.length === total
+        ? `Showing all ${total} verified checkpoints (newest first).`
+        : `Showing ${filtered.length} of ${total} checkpoints.`;
+
+    if (filtered.length === 0) {
+      container.innerHTML = "";
+      emptyEl.hidden = false;
+      syncToggleAllButton();
+      return;
+    }
+
+    emptyEl.hidden = true;
+    const hashId = location.hash ? location.hash.slice(1) : "";
+
+    container.innerHTML = filtered
+      .map((entry, idx) => {
+        const shouldOpen = hashId ? entry.id === hashId : idx < 2;
+        const pointsHtml = entry.points?.length
+          ? `<ul class="entry-points">${entry.points.map((p) => `<li>${formatInlineCode(p)}</li>`).join("")}</ul>`
+          : "";
+        const tableHtml = renderEntryTable(entry.table);
+        const linksHtml = (entry.links || [])
+          .map(
+            (l) =>
+              `<a href="${escapeHtml(l.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(l.label)} ↗</a>`
+          )
+          .join("");
+        const shaTag = entry.commit ? `<span class="entry-sha">@${escapeHtml(entry.commit)}</span>` : "";
+
+        return `
+          <details class="entry" id="${escapeHtml(entry.id)}" ${shouldOpen ? "open" : ""}>
+            <summary>
+              <div class="entry-summary-body">
+                <div class="entry-meta">
+                  <span class="entry-date">${escapeHtml(entry.dateLabel)}</span>
+                  <span class="track-badge track-${escapeHtml(entry.track)}">${escapeHtml(entry.trackLabel)}</span>
+                  ${shaTag}
+                </div>
+                <span class="entry-title">${escapeHtml(entry.title)}</span>
+                <p class="entry-teaser">${formatInlineCode(entry.summary)}</p>
+              </div>
+            </summary>
+            <div class="entry-detail">
+              ${pointsHtml}
+              ${tableHtml}
+              <div class="implication-box">
+                <strong>Practical implication:</strong> ${formatInlineCode(entry.implication)}
+              </div>
+              <div class="entry-links">
+                ${linksHtml}
+                <a class="anchor-link" href="#${escapeHtml(entry.id)}" aria-label="Direct link to ${escapeHtml(entry.title)}">#${escapeHtml(entry.id)}</a>
+              </div>
+            </div>
+          </details>`;
+      })
+      .join("");
+
+    syncToggleAllButton();
+  }
+
+  /* ---------- Expand / Collapse All (Invoker command + fallback) ---------- */
+  function toggleAllEntries() {
+    const accordion = document.getElementById("timeline-accordion");
+    const btn = document.getElementById("toggle-all-btn");
+    if (!accordion || !btn) return;
+    const expand = btn.getAttribute("aria-expanded") !== "true";
+    for (const details of accordion.querySelectorAll(":scope > details")) {
+      details.open = expand;
+    }
+    syncToggleAllButton();
+  }
+
+  function syncToggleAllButton() {
+    const accordion = document.getElementById("timeline-accordion");
+    const btn = document.getElementById("toggle-all-btn");
+    if (!accordion || !btn) return;
+    const items = Array.from(accordion.querySelectorAll(":scope > details"));
+    const allOpen = items.length > 0 && items.every((d) => d.open);
+    btn.setAttribute("aria-expanded", String(allOpen));
+  }
+
+  function initAccordionControls() {
+    document.addEventListener(
+      "command",
+      (event) => {
+        if (event.command !== "--toggle-all") return;
+        toggleAllEntries();
+      },
+      { capture: true }
+    );
+
+    if (!Object.hasOwn(HTMLButtonElement.prototype, "commandForElement")) {
+      document.getElementById("toggle-all-btn")?.addEventListener("click", toggleAllEntries);
+    }
+
+    document.addEventListener(
+      "toggle",
+      (event) => {
+        if (event.target.matches("#timeline-accordion > details")) {
+          syncToggleAllButton();
+        }
+      },
+      { capture: true }
+    );
+
+    window.addEventListener("hashchange", () => {
+      const id = location.hash.slice(1);
+      const target = id ? document.getElementById(id) : null;
+      if (target && target.tagName === "DETAILS") {
+        target.open = true;
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  /* ---------- Filters ---------- */
+  function initFilters() {
+    document.querySelectorAll(".filter-chip").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        state.track = chip.dataset.track;
+        document.querySelectorAll(".filter-chip").forEach((c) => {
+          c.setAttribute("aria-pressed", String(c === chip));
+        });
+        renderTimeline();
+      });
+    });
+
+    document.getElementById("topic-select").addEventListener("change", (e) => {
+      state.topic = e.target.value;
+      renderTimeline();
+    });
+
+    document.getElementById("timeline-search").addEventListener("input", (e) => {
+      state.query = e.target.value.trim();
+      renderTimeline();
+    });
+
+    document.getElementById("reset-filters-btn").addEventListener("click", () => {
+      state.track = "all";
+      state.topic = "all";
+      state.query = "";
+      document.getElementById("topic-select").value = "all";
+      document.getElementById("timeline-search").value = "";
+      document.querySelectorAll(".filter-chip").forEach((c) => {
+        c.setAttribute("aria-pressed", String(c.dataset.track === "all"));
+      });
+      renderTimeline();
+    });
+  }
+
+  /* ---------- Interactive Quiz ---------- */
+  function renderQuiz() {
+    const container = document.getElementById("quiz-container");
+    const scoreEl = document.getElementById("quiz-score");
+    const quizzes = state.data.quizzes || [];
+
+    const answered = state.quizAnswers.size;
+    let correct = 0;
+    for (const [qId, optIdx] of state.quizAnswers.entries()) {
+      const q = quizzes.find((item) => item.id === qId);
+      if (q && q.options[optIdx]?.correct) correct++;
+    }
+    scoreEl.textContent =
+      answered === 0
+        ? `0 / ${quizzes.length} answered`
+        : `${correct} / ${answered} correct (${answered}/${quizzes.length} answered)`;
+
+    container.innerHTML = quizzes
+      .map((q) => {
+        const picked = state.quizAnswers.has(q.id) ? state.quizAnswers.get(q.id) : null;
+        const optsHtml = q.options
+          .map((opt, idx) => {
+            let cls = "quiz-opt";
+            if (picked === idx) {
+              cls += opt.correct ? " is-correct" : " is-wrong";
+            }
+            return `<button type="button" class="${cls}" data-quiz="${escapeHtml(q.id)}" data-idx="${idx}" aria-pressed="${picked === idx}">${formatInlineCode(opt.label)}</button>`;
+          })
+          .join("");
+
+        let feedbackHtml = "";
+        if (picked !== null) {
+          const chosen = q.options[picked];
+          feedbackHtml = `<p class="quiz-feedback ${chosen.correct ? "is-correct" : "is-wrong"}" role="status">${formatInlineCode(chosen.explanation)}</p>`;
+        }
+
+        return `
+          <article class="quiz-card">
+            <span class="quiz-topic">${escapeHtml(q.topic)}</span>
+            <h3 class="quiz-q">${formatInlineCode(q.question)}</h3>
+            <div class="quiz-options">${optsHtml}</div>
+            ${feedbackHtml}
+          </article>`;
+      })
+      .join("");
+
+    container.querySelectorAll(".quiz-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.quizAnswers.set(btn.dataset.quiz, Number(btn.dataset.idx));
+        renderQuiz();
+      });
+    });
+  }
+
+  function initQuizReset() {
+    document.getElementById("quiz-reset")?.addEventListener("click", () => {
+      state.quizAnswers.clear();
+      renderQuiz();
+    });
+  }
+
+  /* ---------- Bootstrap ---------- */
+  async function boot() {
+    initThemeToggle();
+    initAccordionControls();
+    initFilters();
+    initQuizReset();
+
+    try {
+      const res = await fetch("./data/timeline.json");
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.data = await res.json();
+      renderMeta(state.data.meta);
+      renderPrimer(state.data.primer);
+      renderComparison(state.data.comparison);
+      renderVersions(state.data.versions);
+      renderTimeline();
+      renderQuiz();
+    } catch (err) {
+      document.getElementById("timeline-accordion").innerHTML =
+        `<p class="empty-state">Unable to load <code>data/timeline.json</code> (${escapeHtml(err.message)}).</p>`;
+    }
+  }
+
+  boot();
+})();
