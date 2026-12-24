@@ -1,36 +1,85 @@
+/*
+ * Theme: Astryx Butter 0.7.1 token snapshot (https://github.com/facebook/astryx, MIT),
+ * ported to plain CSS custom properties for this zero-dependency site.
+ * Values are exact light / dark pairs from the Butter semantic palette.
+ */
 :root {
   color-scheme: light dark;
 
-  --bg: light-dark(#faf9f6, #111315);
-  --surface: light-dark(#ffffff, #191c20);
-  --surface-subtle: light-dark(#f2f0ea, #21252b);
-  --surface-hover: light-dark(#ebe8df, #282d35);
-  --border: light-dark(#e3dfd5, #2d323b);
-  --border-strong: light-dark(#cbc5b7, #414854);
+  /* Butter semantic roles */
+  --color-accent: light-dark(#225bff, #fdee8c);
+  --color-accent-muted: light-dark(#225bff33, #fdee8c40);
+  --color-on-accent: light-dark(#ffffff, #1d1c11);
+  --color-background-body: light-dark(#fdfbe4, #261a13);
+  --color-background-surface: light-dark(#ffffff, #2e2117);
+  --color-background-muted: light-dark(#f3f2e2, #3a2a1f);
+  --color-background-card: light-dark(#ffffff, #3a2a1f);
+  --color-background-inverted: light-dark(#1d1c11, #fdfbe4);
+  --color-text-primary: light-dark(#1d1c11, #f3f2e2);
+  --color-text-secondary: light-dark(#605f52, #adac9e);
+  --color-border: light-dark(#e5e3d4, #f3f2e21a);
+  --color-border-emphasized: light-dark(#c7c4b2, #939184);
+  --color-overlay-hover: light-dark(#1d1c110d, #f3f2e20d);
+  --color-error: light-dark(#771210, #ffb4a6);
+  --color-error-muted: light-dark(#77121033, #ffb4a640);
+  --color-warning: light-dark(#543700, #f7be00);
+  --color-warning-muted: light-dark(#54370033, #f7be0040);
+  --color-success: light-dark(#004700, #99d94b);
+  --color-success-muted: light-dark(#00470033, #99d94b40);
 
-  --ink: light-dark(#1a1917, #eceef2);
-  --ink-muted: light-dark(#57534a, #a3aab6);
-  --ink-soft: light-dark(#767065, #7e8795);
+  /* Butter categorical families (identical in light and dark) */
+  --cat-blue-bg: #dbe1ff;   --cat-blue-border: #bdc5eb;   --cat-blue-text: #203a6c;
+  --cat-green-bg: #c1efb8;  --cat-green-border: #a5d29d;  --cat-green-text: #004800;
+  --cat-yellow-bg: #feee7b; --cat-yellow-border: #d6c957; --cat-yellow-text: #413e00;
+  --cat-gray-bg: #f0edd4;   --cat-gray-border: #d6d3b8;   --cat-gray-text: #4a4732;
+  --cat-orange-bg: #ffdcb6; --cat-orange-border: #f2bd81; --cat-orange-text: #622e00;
+  --cat-purple-bg: #f2daff; --cat-purple-border: #ddb9f6; --cat-purple-text: #52237b;
 
-  --accent: light-dark(#0f5e59, #4ecdc4);
-  --accent-bg: light-dark(#e6f3f2, #142d2d);
-  --amber: light-dark(#9a5308, #f2b45a);
-  --amber-bg: light-dark(#fdf3e4, #2f2314);
-  --blue: light-dark(#1b4f8c, #7eb6ff);
-  --blue-bg: light-dark(#eaf2fc, #162538);
-  --ok: light-dark(#1a6b3d, #57d18c);
-  --ok-bg: light-dark(#e8f6ee, #142b1e);
-  --err: light-dark(#9f2626, #f28282);
-  --err-bg: light-dark(#fcebeb, #311717);
+  /* Site aliases → Butter roles */
+  --bg: var(--color-background-body);
+  --surface: var(--color-background-surface);
+  --surface-subtle: var(--color-background-muted);
+  --surface-hover: light-dark(#ecead6, #45332599);
+  --border: var(--color-border);
+  --border-strong: var(--color-border-emphasized);
 
-  --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ink: var(--color-text-primary);
+  --ink-muted: var(--color-text-secondary);
+  /* Butter's text-disabled fails 4.5:1, so supporting text uses a darker step */
+  --ink-soft: light-dark(#6f6d5f, #9c9b8d);
+
+  --accent: var(--color-accent);
+  --accent-bg: var(--color-accent-muted);
+  --amber: var(--color-warning);
+  --amber-bg: var(--color-warning-muted);
+  --blue: var(--color-accent);
+  --blue-bg: var(--color-accent-muted);
+  --ok: var(--color-success);
+  --ok-bg: var(--color-success-muted);
+  --err: var(--color-error);
+  --err-bg: var(--color-error-muted);
+
+  /* Butter typography: Sarina display, Outfit headings/body, JetBrains Mono code */
+  --font-display: "Sarina", "Outfit", cursive;
+  --font-serif: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-sans: "Outfit", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: light-dark(0 1px 2px rgba(20, 18, 14, 0.05), 0 1px 2px rgba(0, 0, 0, 0.35));
+  /* Butter shape & elevation */
+  --radius-sm: 0.5rem;   /* radius-element */
+  --radius-inner: 0.375rem;
+  --radius-md: 0.75rem;  /* radius-container */
+  --radius-lg: 1.5rem;   /* radius-page */
+  --shadow-1: light-dark(#1d1c110d, #00000033);
+  --shadow-2: light-dark(#1d1c111a, #0000004d);
+  --shadow-sm: 0 1px 2px var(--shadow-1), 0 2px 4px var(--shadow-1);
+  --shadow-low: 0 2px 4px var(--shadow-1), 0 4px 8px var(--shadow-2);
+  --shadow-med: 0 2px 4px var(--shadow-1), 0 4px 12px var(--shadow-2);
+
+  /* Butter motion */
+  --duration-fast: 125ms;
+  --duration-medium: 300ms;
+  --ease: cubic-bezier(0.2, 0, 0, 1);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="dark"]) {
@@ -1045,4 +1094,539 @@ tbody th {
 .footer-note {
   color: var(--ink-soft);
   font-size: 0.82rem;
+}
+
+/* ==========================================================================
+   Astryx Butter component layer
+   Applies Butter component treatments on top of the ported tokens:
+   container-radius cards, categorical badges, outlined secondary buttons,
+   Sarina display mark and Butter motion timings.
+   ========================================================================== */
+
+body {
+  accent-color: var(--accent);
+  font-size: 16.5px;
+  background:
+    radial-gradient(1200px 520px at 100% -10%, light-dark(#feee7b40, #fdee8c12), transparent 70%),
+    radial-gradient(900px 480px at -10% 0%, light-dark(#dbe1ff80, #225bff1f), transparent 70%),
+    var(--bg);
+  background-repeat: no-repeat;
+}
+
+::selection {
+  background: light-dark(#feee7b, #fdee8c);
+  color: #1d1c11;
+}
+
+a {
+  transition: color var(--duration-fast) var(--ease);
+}
+
+code {
+  border-radius: var(--radius-inner);
+}
+
+/* Header */
+.site-header {
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  backdrop-filter: blur(14px) saturate(1.2);
+}
+
+.brand-mark {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.45rem;
+  letter-spacing: 0;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.brand-sub {
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-success-muted);
+  color: var(--ok);
+  font-size: 0.72rem;
+}
+
+.brand-sub::before {
+  content: "✓ ";
+}
+
+.header-nav a {
+  padding: 0.35rem 0.6rem;
+  border-radius: var(--radius-sm);
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.header-nav a:hover,
+.header-nav a:focus-visible {
+  background: var(--color-overlay-hover);
+}
+
+.theme-toggle {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid var(--accent);
+  background: transparent;
+  color: var(--accent);
+  font-size: 1.05rem;
+}
+
+.theme-toggle:hover {
+  background: var(--accent-bg);
+  border-color: var(--accent);
+}
+
+/* Hero panel */
+.hero {
+  position: relative;
+  margin-block: 1.75rem 0.5rem;
+  padding: clamp(1.75rem, 4vw, 3.25rem);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(520px 300px at 92% 8%, light-dark(#feee7bb3, #fdee8c26), transparent 70%),
+    radial-gradient(420px 260px at 4% 100%, light-dark(#dbe1ffcc, #225bff33), transparent 70%),
+    var(--surface);
+  box-shadow: var(--shadow-med);
+  overflow: hidden;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.3rem 0.75rem;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+}
+
+.eyebrow::before {
+  content: "";
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+h1 {
+  margin-top: 1rem;
+  font-size: clamp(2.1rem, 4.6vw, 3.35rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  max-width: 22ch;
+}
+
+.hl {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.hero-lead {
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+
+.status-card {
+  position: relative;
+  border-radius: var(--radius-md);
+  padding: 1.1rem 1.2rem 1.15rem;
+  background: color-mix(in oklab, var(--surface) 88%, transparent);
+  border-top: 4px solid var(--cat-green-border);
+  transition: translate var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+
+.status-baseline {
+  border-top-color: var(--cat-blue-border);
+}
+
+.status-draft {
+  border-top-color: var(--cat-yellow-border);
+}
+
+.status-label {
+  color: var(--ink-muted);
+}
+
+.status-baseline .status-label {
+  color: var(--accent);
+}
+
+.status-draft .status-label {
+  color: var(--amber);
+}
+
+.status-value {
+  font-weight: 700;
+  font-size: 1.6rem;
+  letter-spacing: -0.02em;
+}
+
+/* Sections */
+section {
+  padding-block: 3rem;
+}
+
+section + section {
+  border-top: 0;
+}
+
+.section-head {
+  margin-bottom: 1.5rem;
+}
+
+h2 {
+  font-weight: 700;
+  font-size: clamp(1.55rem, 2.8vw, 2.05rem);
+  letter-spacing: -0.025em;
+}
+
+h2::after {
+  content: "";
+  display: block;
+  inline-size: 2.75rem;
+  block-size: 4px;
+  margin-top: 0.55rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent), light-dark(#feee7b, #f7be00));
+}
+
+/* Cards (Butter: container radius, spacing-4 padding, low elevation) */
+.pillar-card,
+.ext-card,
+.quiz-card,
+.entry,
+.journey-step {
+  border-radius: var(--radius-md);
+  transition: translate var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease), border-color var(--duration-fast) var(--ease);
+}
+
+.pillar-card,
+.ext-card {
+  padding: 1.15rem 1.2rem;
+}
+
+.pillar-card h3 {
+  font-weight: 700;
+  font-size: 1.12rem;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .pillar-card:hover,
+  .ext-card:hover,
+  .status-card:hover,
+  .journey-step:hover {
+    translate: 0 -2px;
+    box-shadow: var(--shadow-low);
+  }
+}
+
+.pillar-card:nth-child(4n + 1) { border-top: 4px solid var(--cat-blue-border); }
+.pillar-card:nth-child(4n + 2) { border-top: 4px solid var(--cat-yellow-border); }
+.pillar-card:nth-child(4n + 3) { border-top: 4px solid var(--cat-green-border); }
+.pillar-card:nth-child(4n + 4) { border-top: 4px solid var(--cat-purple-border); }
+
+.journey-step {
+  background: var(--surface);
+}
+
+.journey-tag {
+  align-self: flex-start;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  background: var(--accent-bg);
+}
+
+.journey-title {
+  font-weight: 700;
+}
+
+.ext-name {
+  font-weight: 700;
+}
+
+.ext-ver {
+  background: var(--cat-gray-bg);
+  border-color: var(--cat-gray-border);
+  color: var(--cat-gray-text);
+}
+
+/* Buttons & controls (Butter secondary: transparent fill, 1.5px accent outline) */
+.btn-secondary {
+  min-block-size: 2.5rem;
+  padding-inline: 1rem;
+  border: 1.5px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--accent);
+  font-weight: 600;
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.btn-secondary:hover {
+  background: var(--accent-bg);
+}
+
+.filter-chip {
+  min-block-size: 2.25rem;
+  padding-inline: 0.95rem;
+  border-radius: var(--radius-sm);
+  font-weight: 600;
+}
+
+.filter-chip[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--color-on-accent);
+  border-color: var(--accent);
+}
+
+.control-select,
+.control-input {
+  min-block-size: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius-sm);
+  transition: border-color var(--duration-fast) var(--ease), box-shadow var(--duration-fast) var(--ease);
+}
+
+.control-input:focus,
+.control-select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-bg);
+}
+
+/* Timeline */
+.entry[open] {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-low);
+}
+
+.entry-title {
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.implication-box {
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius-inner);
+  background: var(--accent-bg);
+}
+
+/* Categorical badges (Butter: stable domain meaning per family) */
+.track-badge,
+.status-pill {
+  border: 1px solid transparent;
+  padding: 0.14rem 0.6rem;
+}
+
+.track-published-1\.0,
+.pill-published {
+  background: var(--cat-blue-bg);
+  border-color: var(--cat-blue-border);
+  color: var(--cat-blue-text);
+}
+
+.track-draft-1\.1,
+.pill-draft {
+  background: var(--cat-yellow-bg);
+  border-color: var(--cat-yellow-border);
+  color: var(--cat-yellow-text);
+}
+
+.track-rfc {
+  background: var(--cat-purple-bg);
+  border-color: var(--cat-purple-border);
+  color: var(--cat-purple-text);
+}
+
+.track-pre-1\.0,
+.pill-frozen {
+  background: var(--cat-gray-bg);
+  border-color: var(--cat-gray-border);
+  color: var(--cat-gray-text);
+}
+
+/* Tables */
+.table-wrapper {
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.compare-row-poppy th,
+.compare-row-poppy td {
+  background: color-mix(in oklab, var(--accent-bg) 55%, var(--surface));
+}
+
+/* Quiz */
+.quiz-q {
+  font-weight: 700;
+}
+
+.quiz-opt {
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color var(--duration-fast) var(--ease), background-color var(--duration-fast) var(--ease);
+}
+
+.quiz-opt:hover {
+  border-color: var(--accent);
+}
+
+.quiz-opt.is-correct::before {
+  content: "✓ ";
+  font-weight: 700;
+  color: var(--ok);
+}
+
+.quiz-opt.is-wrong::before {
+  content: "✕ ";
+  font-weight: 700;
+  color: var(--err);
+}
+
+.quiz-score {
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: var(--surface-subtle);
+}
+
+/* Footer */
+.site-footer {
+  margin-top: 2rem;
+  border-top: 1px solid var(--border);
+  background: color-mix(in oklab, var(--surface) 60%, transparent);
+}
+
+.footer-inner::before {
+  content: "Poppy";
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  line-height: 1.2;
+  color: var(--accent);
+}
+
+@media (forced-colors: active) {
+  .hero,
+  .status-card,
+  .pillar-card {
+    border: 1px solid CanvasText;
+  }
+
+  h2::after {
+    background: CanvasText;
+  }
+}
+
+/* Layout fixes from visual QA */
+.header-nav {
+  gap: 0.15rem;
+}
+
+html {
+  scroll-padding-top: 5.5rem;
+}
+
+@media (max-width: 760px) {
+  .site-header {
+    position: static;
+  }
+
+  .header-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+  }
+
+  .header-nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .header-nav a {
+    white-space: nowrap;
+  }
+
+  .theme-toggle {
+    flex-shrink: 0;
+    margin-inline-start: auto;
+  }
+
+  html {
+    scroll-padding-top: 1rem;
+  }
+}
+
+td code,
+.status-pill,
+.quiz-score,
+.btn-secondary {
+  white-space: nowrap;
+}
+
+td a {
+  white-space: nowrap;
+}
+
+.ext-role code {
+  overflow-wrap: normal;
+  word-break: keep-all;
+}
+
+@media (max-width: 640px) {
+  .table-wrapper {
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+.quiz-controls {
+  flex-wrap: wrap;
+}
+
+.shell {
+  width: min(1120px, 100% - 2rem);
+}
+
+.brand-mark {
+  font-size: 1.25rem;
+}
+
+@media (max-width: 1180px) {
+  .brand-sub {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-nav {
+    inline-size: 100%;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+  }
+}
+
+@media (max-width: 760px) {
+  .header-nav {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  body {
+    overflow-x: visible;
+  }
 }
