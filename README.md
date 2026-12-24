@@ -1,31 +1,33 @@
 <div align="center">
 
 <a href="https://devashishpm.github.io/pap-evolution/">
-  <img src="./assets/hero-banner.png" alt="Poppy (PAP) Evolution Guide — Personal Agent Protocol Field Guide by Devashish Shrivastava" width="100%" />
+  <img src="./assets/hero-banner.png" alt="Poppy (PAP) Field Companion — Independent Product & Engineering Guide by Devashish Shrivastava" width="100%" />
 </a>
 
 <br />
 <br />
 
-[![Live Site](https://img.shields.io/badge/Live_Guide-devashishpm.github.io%2Fpap--evolution-0f5e59?style=for-the-badge&logo=githubpages&logoColor=white)](https://devashishpm.github.io/pap-evolution/)
-[![Build Target](https://img.shields.io/badge/Build_Target-Poppy_1.0_Frozen-1a6b3d?style=for-the-badge)](https://personalagentprotocol.org/docs/1.0/spec)
-[![Active Draft](https://img.shields.io/badge/Draft_1.1-Commit_1dccb1c-9a5308?style=for-the-badge)](https://github.com/personal-agent-protocol/personal-agent-protocol/commit/1dccb1c)
-[![Zero Dependencies](https://img.shields.io/badge/Stack-Zero_Dependencies-1b4f8c?style=for-the-badge)](#engineering--design-craft)
-[![License: MIT](https://img.shields.io/badge/License-MIT-57534a?style=for-the-badge)](./LICENSE)
+[![Live Site](https://img.shields.io/badge/Live_Companion-devashishpm.github.io%2Fpap--evolution-225bff?style=for-the-badge&logo=githubpages&logoColor=white)](https://devashishpm.github.io/pap-evolution/)
+[![Build Target](https://img.shields.io/badge/Build_Target-Poppy_1.0_Frozen-00482d?style=for-the-badge)](https://personalagentprotocol.org/docs/1.0/spec)
+[![Active Draft](https://img.shields.io/badge/Draft_1.1-Commit_1dccb1c-feee7b?style=for-the-badge&labelColor=261a13)](https://github.com/personal-agent-protocol/personal-agent-protocol/commit/1dccb1c)
+[![Design System](https://img.shields.io/badge/UI-Astryx_Butter_Tokens-261a13?style=for-the-badge)](#engineering--design-craft)
+[![License: MIT](https://img.shields.io/badge/License-MIT-605f52?style=for-the-badge)](./LICENSE)
 
 <p align="center">
-  <strong>An independent product &amp; engineering field guide to the Personal Agent Protocol (Poppy).</strong><br />
-  Plain-English architecture · Honest comparisons with MCP, PACT, A2A &amp; UCP · Every spec milestone pinned to exact upstream commits.
+  <strong>An independent product &amp; engineering companion to <a href="https://personalagentprotocol.org/">personalagentprotocol.org</a>.</strong><br />
+  Stack decisions vs MCP, PACT, A2A &amp; UCP · Draft 1.1 breaking radar · 18 commit-pinned milestones with <em>Who Acts</em> &amp; <em>So What?</em> triage · Ecosystem reality check.
 </p>
 
 <p align="center">
-  <a href="https://devashishpm.github.io/pap-evolution/"><strong>Explore the Live Guide →</strong></a>
+  <a href="https://devashishpm.github.io/pap-evolution/"><strong>Open the Live Companion →</strong></a>
+  &nbsp;·&nbsp;
+  <a href="#why-this-companion-is-not-redundant-with-the-official-docs">Why This Companion</a>
   &nbsp;·&nbsp;
   <a href="#where-poppy-fits-in-the-agent-protocol-stack">Protocol Stack</a>
   &nbsp;·&nbsp;
   <a href="#interactive-highlights">Interactive Features</a>
   &nbsp;·&nbsp;
-  <a href="#updating-the-guide">Update Workflow</a>
+  <a href="#running-locally--updating-the-guide">Update Workflow</a>
   &nbsp;·&nbsp;
   <a href="https://devashish.site/">Author Portfolio</a>
 </p>
@@ -41,30 +43,29 @@
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="./assets/preview-dark.png" />
       <source media="(prefers-color-scheme: light)" srcset="./assets/preview-light.png" />
-      <img src="./assets/preview-light.png" alt="Poppy (PAP) Evolution Guide live web interface" width="100%" />
+      <img src="./assets/preview-light.png" alt="Poppy (PAP) Field Companion live web interface in Astryx Butter design" width="100%" />
     </picture>
   </a>
-  <p><em>Adapts automatically to your GitHub color theme — built with native CSS <code>light-dark()</code> tokens and an instant in-app theme switcher.</em></p>
+  <p><em>Adapts automatically to your GitHub color theme — styled with <strong>Astryx Butter</strong> semantic tokens, native CSS <code>light-dark()</code>, and an instant in-app theme switcher.</em></p>
 </div>
 
 ---
 
-## Why I Built This
+## Why This Companion Is Not Redundant With the Official Docs
 
-Agent protocols are evolving faster than most product and engineering teams can track. Between **Poppy (PAP)**, **MCP**, **A2A**, **PACT**, and **UCP**, it is easy to conflate complementary layers—or miss subtle specification changes that quietly break production integrations.
+[`personalagentprotocol.org`](https://personalagentprotocol.org/) already has an authoritative 1.0 specification and an interactive Atlas/Manzanita order-return demo. Rather than rewriting the basics, this companion links directly to the official site for orientation and focuses exclusively on **what the official docs do not publish**:
 
-Having spent the last decade building and scaling enterprise AI products and multi-agent platforms, I created this field guide to bridge the gap between raw specification diffs and real-world product decisions:
-
-- **Translate protocol mechanics into plain English** so product leaders and engineers share the same mental model (`Session ≠ Account ≠ Approval`, `timeout ≠ failure`, `poppy.json ≠ verified brand`).
-- **Separate what is frozen from what is still moving** — clearly distinguishing **Published 1.0** (the authoritative build target) from **Draft 1.1** and standalone **RFCs**.
-- **Pin every claim to verifiable evidence** — every timeline checkpoint links directly to exact upstream commits and diffs in [`personal-agent-protocol/personal-agent-protocol`](https://github.com/personal-agent-protocol/personal-agent-protocol).
+- **Cross-protocol stack decisions** — an interactive decision helper (*We run an MCP server / CCaaS / Commerce / Personal Agent*) plus a side-by-side matrix separating **Poppy**, **MCP**, **PACT**, **A2A**, and **UCP**.
+- **Draft 1.1 breaking radar & retirement clocks** — surfaces fail-closed §4.5 metadata errors, the **March 17, 2027** Mediated Sign-In retirement deadline, and uncertain-timeout rules before 1.1 freezes.
+- **Commit-pinned triage (`Who acts` + `So what?`)** — every spec checkpoint links to exact upstream commit SHAs and diffs in [`personal-agent-protocol/personal-agent-protocol`](https://github.com/personal-agent-protocol/personal-agent-protocol), tagged by team (`Companies`, `Agent Builders`, `Watch Only`), impact (`Breaking`, `Additive`, `Guidance`), and engineering effort.
+- **Independent reality check** — separates evidence-checked ecosystem signals (such as Five9 on the official design-partner list) from hype, and explicitly lists what Poppy leaves unsolved (lookalike-domain brand verification, cryptographic proof of human tap, voluntary `web.disabled` enforcement, and MCP state correlation).
 
 ---
 
 ## Where Poppy Fits in the Agent Protocol Stack
 
 <div align="center">
-  <img src="./assets/protocol-stack.png" alt="Architecture diagram showing how Poppy (PAP) connects a Customer Personal Agent to MCP, UCP, A2A, and PACT alongside the 4-step customer journey" width="100%" />
+  <img src="./assets/protocol-stack.png" alt="Architecture diagram in Astryx Butter styling showing how Poppy (PAP) connects a Customer Personal Agent to MCP, UCP, A2A, and PACT alongside four concrete adoption paths" width="100%" />
 </div>
 
 <br />
@@ -84,8 +85,8 @@ These protocols are **complementary layers**, not winner-take-all rivals:
 ## Interactive Highlights
 
 <div align="center">
-  <a href="https://devashishpm.github.io/pap-evolution/#timeline">
-    <img src="./assets/preview-interactive.png" alt="Side-by-side preview of the Commit-Pinned Change Timeline with live filters and the 4-scenario Implementer Mental-Model Quiz" width="100%" />
+  <a href="https://devashishpm.github.io/pap-evolution/#compare">
+    <img src="./assets/preview-interactive.png" alt="Side-by-side preview of the Interactive Stack Decision Helper and the Commit-Pinned Change Timeline with Who-Acts and So-What triage" width="100%" />
   </a>
 </div>
 
@@ -93,12 +94,12 @@ These protocols are **complementary layers**, not winner-take-all rivals:
 
 | Section | What You Can Do |
 | :--- | :--- |
-| **Plain-English Primer** | Understand Poppy's 4 architectural pillars and trace a real customer order-return journey from `Discover` to `Approve & Verify`. |
-| **Protocol Stack Matrix** | Compare Poppy, MCP, PACT, A2A, and UCP side-by-side across scope, non-goals, and integration boundaries. |
-| **Published 1.0 Extensions** | Review all **6 versioned extensions** (`Operations v3`, `Browser Control v1`, `UCP v1`, `Disclosures v1`, `Links v1`, and transitional `Mediated Sign-In v1`). |
-| **Commit-Pinned Timeline** | Filter **18 verified checkpoints** by track (`Draft 1.1`, `Published 1.0`, `RFCs & Research`, `0.1–0.4 History`), filter by 7 technical topics, or instant-search headers and commit SHAs. |
-| **Version Registry** | Cross-reference official snapshot dates, contract milestones, and frozen spec links across `0.1` through `1.1`. |
-| **Mental-Model Quiz** | Pressure-test your understanding against **4 real implementer traps** (uncertain timeouts, session-free implementation feedback, UCP scope carry-forward, and `approval_declined` handling). |
+| **Compact Orientation Strip** | Get the 2-sentence TL;DR (`Session ≠ Account ≠ Approval`) and jump straight to the official 1.0 spec, interactive Atlas/Manzanita demo, or changelog. |
+| **Stack Decision Helper & Matrix** | Pick your starting architecture (`MCP`, `Support / CCaaS`, `Commerce`, `Personal Agent`) to see what Poppy adds, what stays unchanged, your first step, and pitfalls. |
+| **Draft 1.1 Breaking Radar** | Scan the 4 highest-impact upcoming changes and retirement clocks with jump links directly to their pinned upstream commits. |
+| **Commit-Pinned Timeline** | Filter **18 verified checkpoints** by track (`Draft 1.1`, `Published 1.0`, `RFCs & Research`, `0.1–0.4 History`), **Who acts** (`Companies`, `Agent Builders`, `Watch Only`), 7 topics, or live search—each with a `So what?` callout and effort badge. |
+| **Reality Check (Signals & Gaps)** | Review evidence-only adoption signals alongside four deliberate protocol gaps you must handle in product and security engineering. |
+| **Baseline Reference & Quiz** | Cross-reference official `versions.json` dates, all **6 Published 1.0 extensions**, and test your intuition against **4 real implementer traps**. |
 
 ---
 
@@ -117,9 +118,9 @@ flowchart LR
     v01 --> v02 --> v03 --> v04 --> v10 --> v11
     v10 -. Separate Track .-> rfc
 
-    style v10 fill:#0f5e59,stroke:#0b4642,color:#ffffff,stroke-width:2px
-    style v11 fill:#fdf3e4,stroke:#9a5308,color:#1a1917,stroke-width:2px
-    style rfc fill:#eaf2fc,stroke:#1b4f8c,color:#1a1917,stroke-width:1.5px
+    style v10 fill:#225bff,stroke:#203a6c,color:#ffffff,stroke-width:2px
+    style v11 fill:#feee7b,stroke:#d6c957,color:#1d1c11,stroke-width:2px
+    style rfc fill:#f2daff,stroke:#ddb9f6,color:#52237b,stroke-width:1.5px
 ```
 
 ---
@@ -129,18 +130,18 @@ flowchart LR
 This site is intentionally built as a **zero-dependency, single-data-file web application** — fast to load, effortless to audit, and trivial to maintain:
 
 - **Zero build step & zero runtime dependencies** — pure semantic HTML5, modern CSS, and vanilla ES6 JavaScript deployed directly via GitHub Pages.
-- **Single source of truth** — every primer card, comparison row, extension, version row, commit-pinned checkpoint, and quiz scenario lives in [`data/timeline.json`](./data/timeline.json).
-- **Modern native theming** — uses CSS `light-dark()` with `:has()` and a persisted two-state override so dark and light modes render with zero flash of unstyled content.
-- **Editorial typography & accessibility** — pairs `Newsreader`, `Inter`, and `JetBrains Mono` with keyboard-focusable scrollable tables, ARIA live regions, and skip links.
+- **Astryx Butter design tokens (MIT)** — ports the light/dark semantic palette (`#fdfbe4` / `#261a13` surfaces, `#225bff` / `#fdee8c` accents, categorical pastel badges), radii, elevation, motion timings, and `Outfit` + `Sarina` + `JetBrains Mono` typography to plain CSS custom properties.
+- **Single source of truth** — orientation links, stack scenarios, breaking radar, ecosystem signals/gaps, 6 version rows, 18 commit-pinned checkpoints, and 4 quiz scenarios all live in [`data/timeline.json`](./data/timeline.json).
+- **Accessible & responsive** — native CSS `light-dark()` with `:has()` theme switching, WAI-ARIA keyboard-navigable tabs (`ArrowLeft`/`ArrowRight`/`Home`/`End`), container-query responsive tables, and Forced Colors Mode support.
 
 ```text
 pap-evolution/
 ├── index.html          # Semantic layout, Open Graph metadata & theme bootstrap
-├── styles.css          # Editorial design system with native light-dark() tokens
-├── app.js              # Interactive filters, live search, accordion & quiz engine
+├── styles.css          # Astryx Butter token system with native light-dark()
+├── app.js              # Decision tabs, Who-Acts/track/topic filters, accordion & quiz
 ├── data/
-│   └── timeline.json   # Single source of truth (18 checkpoints, 6 versions, 4 quizzes)
-├── assets/             # Hero banner, OG social card, architecture visual & screenshots
+│   └── timeline.json   # Single source of truth (18 commits, 4 stack paths, radar, gaps, quiz)
+├── assets/             # Astryx Butter hero banner, OG card, architecture visual & previews
 ├── CONTRIBUTING.md     # How to propose new upstream commits, RFCs & quiz traps
 └── LICENSE             # MIT License
 ```
@@ -164,7 +165,7 @@ Then open `http://localhost:8000` in your browser.
 ### Syncing New Upstream Commits
 
 1. Compare [`personal-agent-protocol/personal-agent-protocol`](https://github.com/personal-agent-protocol/personal-agent-protocol) against `meta.upstreamHead` in [`data/timeline.json`](./data/timeline.json).
-2. When a verified spec, draft, or RFC change lands, prepend a new entry to `entries` and update `meta.lastChecked`, `meta.lastCheckedLabel`, `meta.upstreamHead`, and `meta.upstreamHeadUrl`.
+2. When a verified spec, draft, or RFC change lands, prepend a new entry to `entries` (with `audience`, `impact`, `effort`, and `implication`) and update `meta.lastChecked`, `meta.lastCheckedLabel`, `meta.upstreamHead`, and `meta.upstreamHeadUrl`.
 3. Validate JSON before committing:
    ```bash
    jq empty data/timeline.json
@@ -182,8 +183,8 @@ Built and maintained by **[Devashish Shrivastava](https://devashish.site/)** —
 I lead product strategy, pricing, and launch for enterprise AI agents at **Level AI** (orchestrating 10+ specialist agents across a unified interface and previously owning evaluation and launch decisions for 7 in-house fine-tuned language models). Previously at **Contify**, I scaled the Product Management team from 1 to 7 and launched Athena's AI assistant to 85% customer adoption.
 
 <p>
-  <a href="https://devashish.site/"><img src="https://img.shields.io/badge/Portfolio-devashish.site-0f5e59?style=flat-square" alt="Portfolio" /></a>
-  <a href="https://github.com/devashishPM"><img src="https://img.shields.io/badge/GitHub-@devashishPM-1a1917?style=flat-square&logo=github" alt="GitHub" /></a>
+  <a href="https://devashish.site/"><img src="https://img.shields.io/badge/Portfolio-devashish.site-225bff?style=flat-square" alt="Portfolio" /></a>
+  <a href="https://github.com/devashishPM"><img src="https://img.shields.io/badge/GitHub-@devashishPM-261a13?style=flat-square&logo=github" alt="GitHub" /></a>
 </p>
 
 ---

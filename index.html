@@ -12,40 +12,40 @@
       }
     } catch {}
   </script>
-  <title>Poppy (PAP) Evolution Guide — Published 1.0, Draft 1.1 &amp; RFCs</title>
+  <title>Poppy (PAP) Field Companion — Stack Decisions, Draft 1.1 Radar &amp; Commit Timeline</title>
   <meta
     name="description"
-    content="Independent field guide tracking the Personal Agent Protocol (Poppy) from draft 0.1 to published 1.0, evolving draft 1.1, and RFCs with pinned upstream commits."
+    content="Independent product and engineering companion to personalagentprotocol.org: compare Poppy against MCP, PACT, A2A & UCP, track what Draft 1.1 breaks, and inspect commit-pinned changes."
   />
   <meta name="author" content="Devashish Shrivastava" />
   <link rel="canonical" href="https://devashishpm.github.io/pap-evolution/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://devashishpm.github.io/pap-evolution/" />
-  <meta property="og:title" content="Poppy (PAP) Evolution Guide — Published 1.0, Draft 1.1 &amp; RFCs" />
+  <meta property="og:title" content="Poppy (PAP) Field Companion — Stack Decisions, Draft 1.1 Radar &amp; Commit Timeline" />
   <meta
     property="og:description"
-    content="Plain-English product &amp; engineering guide comparing Poppy (PAP) against MCP, PACT, A2A, and UCP — with 18 commit-pinned milestones and an implementer quiz."
+    content="Independent companion to personalagentprotocol.org: MCP/PACT/A2A/UCP decision guide, Draft 1.1 breaking radar, 18 commit-pinned milestones, spec gaps, and an implementer quiz."
   />
   <meta property="og:image" content="https://devashishpm.github.io/pap-evolution/assets/og-card.png" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Poppy (PAP) Evolution Guide by Devashish Shrivastava" />
+  <meta property="og:image:alt" content="Poppy (PAP) Field Companion by Devashish Shrivastava" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Poppy (PAP) Evolution Guide — Published 1.0, Draft 1.1 &amp; RFCs" />
+  <meta name="twitter:title" content="Poppy (PAP) Field Companion — Stack Decisions, Draft 1.1 Radar &amp; Commit Timeline" />
   <meta
     name="twitter:description"
-    content="Plain-English field guide comparing Poppy (PAP) against MCP, PACT, A2A, and UCP — with commit-pinned upstream milestones."
+    content="Independent companion to personalagentprotocol.org: MCP/PACT/A2A/UCP decision guide, Draft 1.1 breaking radar, and commit-pinned spec changes."
   />
   <meta name="twitter:image" content="https://devashishpm.github.io/pap-evolution/assets/og-card.png" />
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f5e59'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23faf9f6'%3EP%3C/text%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23225bff'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='Georgia,serif' font-size='18' font-weight='700' fill='%23fdee8c'%3EP%3C/text%3E%3C/svg%3E"
   />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=Sarina&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet"
   />
   <link rel="stylesheet" href="./styles.css" />
@@ -56,14 +56,14 @@
   <header class="site-header">
     <div class="shell header-inner">
       <div class="brand">
-        <a href="#top" class="brand-mark">Poppy / PAP Evolution</a>
+        <a href="#top" class="brand-mark">Poppy Field Companion</a>
         <span class="brand-sub" id="header-checked">Verified Dec 24, 2026</span>
       </div>
       <nav class="header-nav" aria-label="Primary sections">
-        <a href="#what-is-poppy">What is Poppy?</a>
-        <a href="#compare">vs MCP &amp; PACT</a>
-        <a href="#timeline">Evolution</a>
-        <a href="#versions">Versions</a>
+        <a href="#compare">Stack &amp; Decisions</a>
+        <a href="#watchlist">1.1 Radar</a>
+        <a href="#timeline">Commit Log</a>
+        <a href="#reality-check">Reality Check</a>
         <a href="#quiz">Quiz</a>
         <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme">
           <span class="theme-icon theme-icon-to-dark" aria-hidden="true">☾</span>
@@ -77,10 +77,10 @@
 
   <main id="main-content" class="shell">
     <section id="top" class="hero">
-      <p class="eyebrow">Personal Agent Protocol · Product Leader’s Field Guide</p>
-      <h1>What Poppy (PAP) is, how it differs from MCP &amp; PACT, and how it is evolving</h1>
+      <p class="eyebrow">Independent Companion · Product &amp; Engineering Field Guide</p>
+      <h1>What <span class="hl">Poppy</span> changes mean for your stack, roadmap, and risk</h1>
       <p class="hero-lead" id="hero-subtitle">
-        Independent guide for product leaders and engineers explaining the Personal Agent Protocol in plain English, comparing it against MCP, PACT, and A2A, and tracking every change from draft 0.1 to frozen <strong>Published 1.0</strong> and evolving <strong>Draft 1.1</strong>.
+        An independent product &amp; engineering companion to personalagentprotocol.org — compare Poppy against MCP, PACT, A2A &amp; UCP, see what Draft 1.1 will break, and inspect every spec change pinned to exact upstream commits.
       </p>
 
       <div id="status" class="status-strip" aria-label="Current protocol baseline">
@@ -102,26 +102,27 @@
           </p>
         </article>
       </div>
-    </section>
 
-    <section id="what-is-poppy" class="primer-section" aria-labelledby="primer-heading">
-      <div class="section-head">
-        <h2 id="primer-heading">What is Poppy (Personal Agent Protocol)?</h2>
-        <p class="primer-summary" id="primer-summary"></p>
-      </div>
-
-      <div id="primer-pillars" class="pillars-grid"></div>
-
-      <div class="journey-block">
-        <h3 class="subhead">How a customer task flows through Poppy (e.g., an order return)</h3>
-        <ol id="journey-steps" class="journey-grid"></ol>
-      </div>
+      <aside id="orientation" class="orientation-bar" aria-label="Orientation and links to official docs">
+        <div class="orientation-top">
+          <span class="orientation-badge">New to Poppy?</span>
+          <p class="orientation-tldr" id="orientation-tldr"></p>
+        </div>
+        <div class="orientation-links" id="orientation-links"></div>
+        <p class="orientation-note" id="orientation-note"></p>
+      </aside>
     </section>
 
     <section id="compare" class="compare-section" aria-labelledby="compare-heading">
       <div class="section-head">
-        <h2 id="compare-heading">How Poppy differs from MCP, PACT, A2A, and UCP</h2>
+        <h2 id="compare-heading">Stack Decisions: Poppy vs MCP, PACT, A2A, and UCP</h2>
         <p class="section-note" id="compare-takeaway"></p>
+      </div>
+
+      <div class="decision-helper" aria-label="Interactive architecture decision helper">
+        <p class="subhead">Start from your stack — what does Poppy actually add?</p>
+        <div id="decision-tabs" class="decision-tabs" role="tablist" aria-label="Architecture scenarios"></div>
+        <div id="decision-panel" class="decision-panel" role="tabpanel" tabindex="0"></div>
       </div>
 
       <div tabindex="0" role="region" aria-labelledby="compare-table-caption" class="table-wrapper">
@@ -141,12 +142,12 @@
       </div>
     </section>
 
-    <section class="extensions-band" aria-labelledby="extensions-heading">
+    <section id="watchlist" class="watchlist-section" aria-labelledby="watchlist-heading">
       <div class="section-head">
-        <h2 id="extensions-heading">Published 1.0 Extension Lineup</h2>
-        <p class="section-note">Core version 1.0 ships with six versioned extensions. Mediated Sign-In v1 is transitional.</p>
+        <h2 id="watchlist-heading">Draft 1.1 Breaking Radar &amp; Clocks</h2>
+        <p class="section-note">Build production adapters against frozen 1.0, but plan engineering work around these four moving items and deadlines before 1.1 freezes.</p>
       </div>
-      <div id="extensions-list" class="extensions-grid"></div>
+      <div id="watchlist-grid" class="watchlist-grid"></div>
     </section>
 
     <section id="timeline" class="timeline-section" aria-labelledby="timeline-heading">
@@ -171,7 +172,15 @@
           <button type="button" class="filter-chip" data-track="rfc" aria-pressed="false">RFCs &amp; Research</button>
           <button type="button" class="filter-chip" data-track="pre-1.0" aria-pressed="false">0.1 – 0.4 History</button>
         </div>
-        <div class="search-row">
+        <div class="search-row search-row-3">
+          <label class="sr-only" for="audience-select">Who acts filter</label>
+          <select id="audience-select" class="control-select">
+            <option value="all">Who acts: All</option>
+            <option value="companies">Companies</option>
+            <option value="agents">Agent Builders</option>
+            <option value="both">Companies + Agents</option>
+            <option value="watch">Watch Only / RFC</option>
+          </select>
           <label class="sr-only" for="topic-select">Topic filter</label>
           <select id="topic-select" class="control-select">
             <option value="all">All topics</option>
@@ -198,10 +207,27 @@
       <p id="timeline-empty" class="empty-state" hidden>No checkpoints match the current filters. <button type="button" id="reset-filters-btn" class="link-btn">Reset filters</button></p>
     </section>
 
+    <section id="reality-check" class="reality-section" aria-labelledby="reality-heading">
+      <div class="section-head">
+        <h2 id="reality-heading">Reality Check: Ecosystem Signals &amp; Spec Gaps</h2>
+        <p class="section-note">What the official landing page won’t emphasize — evidence-checked adoption signals alongside what Poppy deliberately leaves unsolved.</p>
+      </div>
+      <div class="reality-grid">
+        <div class="reality-col">
+          <h3 class="subhead">Adoption &amp; Ecosystem Signals (Evidence Only)</h3>
+          <div id="signals-list" class="reality-list"></div>
+        </div>
+        <div class="reality-col">
+          <h3 class="subhead">What Poppy Leaves Unsolved (Spec Gaps)</h3>
+          <div id="gaps-list" class="reality-list"></div>
+        </div>
+      </div>
+    </section>
+
     <section id="versions" class="versions-section" aria-labelledby="versions-heading">
       <div class="section-head">
-        <h2 id="versions-heading">Specification Version Registry</h2>
-        <p class="section-note">Snapshot dates match upstream <code>content/versions/versions.json</code>. Website publication is distinct from GitHub Releases.</p>
+        <h2 id="versions-heading">Baseline Reference: Versions &amp; 1.0 Extensions</h2>
+        <p class="section-note">Snapshot dates match upstream <code>content/versions/versions.json</code> (website publication is distinct from GitHub Releases), plus the six versioned extensions shipping with 1.0.</p>
       </div>
       <div tabindex="0" role="region" aria-labelledby="versions-table-caption" class="table-wrapper">
         <table class="versions-table">
@@ -218,6 +244,8 @@
           <tbody id="versions-tbody"></tbody>
         </table>
       </div>
+      <h3 class="subhead extensions-subhead">Published 1.0 Extension Lineup (Mediated Sign-In v1 retires Mar 17, 2027)</h3>
+      <div id="extensions-list" class="extensions-grid"></div>
     </section>
 
     <section id="quiz" class="quiz-section" aria-labelledby="quiz-heading">
@@ -240,10 +268,10 @@
       <p>
         Maintained by <a href="https://devashish.site/" target="_blank" rel="noopener noreferrer">Devashish Shrivastava</a> ·
         Source data in <a href="https://github.com/devashishPM/pap-evolution/blob/main/data/timeline.json" target="_blank" rel="noopener noreferrer"><code>data/timeline.json</code></a> ·
-        Upstream spec at <a href="https://personalagentprotocol.org/docs/changelog" target="_blank" rel="noopener noreferrer">personalagentprotocol.org</a>.
+        Official spec at <a href="https://personalagentprotocol.org/docs/changelog" target="_blank" rel="noopener noreferrer">personalagentprotocol.org</a>.
       </p>
       <p class="footer-note">
-        Independent engineering notes — not an official Personal Agent Protocol publication or conformance claim.
+        Independent product &amp; engineering companion — not an official Personal Agent Protocol publication or conformance claim. Styled with Astryx Butter tokens (MIT).
       </p>
     </div>
   </footer>
